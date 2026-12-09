@@ -1,0 +1,103 @@
+:root {
+  color-scheme: light dark;
+
+  --bg-light: #f3f7fa;
+  --surface-light: #ffffff;
+  --subtle-light: #e8f0f5;
+  --line-light: #e2e8f0;
+  --text-light: #142e40;
+  --muted-light: #597080;
+  --hero-light: #142e40;
+  --danger-light: #b92f4f;
+  --danger-bg-light: #ffebee;
+  --success-light: #147b63;
+  --info-light: #0879a8;
+
+  --bg-dark: #0d1721;
+  --surface-dark: #172532;
+  --subtle-dark: #1f3142;
+  --line-dark: #283c4f;
+  --text-dark: #eff7fc;
+  --muted-dark: #94a9b9;
+  --hero-dark: #172532;
+  --danger-dark: #f4728c;
+  --danger-bg-dark: #381822;
+  --success-dark: #34d399;
+  --info-dark: #68d0f5;
+
+  --primary: #29a9e0;
+  --primary-hover: #1b95ca;
+  --on-primary: #ffffff;
+
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --subtle: var(--subtle-light);
+  --line: var(--line-light);
+  --text: var(--text-light);
+  --muted: var(--muted-light);
+  --hero-bg: var(--hero-light);
+  --hero-text: #ffffff;
+  --danger: var(--danger-light);
+  --danger-bg: var(--danger-bg-light);
+  --success: var(--success-light);
+  --info: var(--info-light);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 2px 10px rgba(20, 46, 64, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'],
+  :root:not([data-theme]) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --subtle: var(--subtle-dark);
+    --line: var(--line-dark);
+    --text: var(--text-dark);
+    --muted: var(--muted-dark);
+    --hero-bg: var(--hero-dark);
+    --danger: var(--danger-dark);
+    --danger-bg: var(--danger-bg-dark);
+    --success: var(--success-dark);
+    --info: var(--info-dark);
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: var(--bg-dark);
+  --surface: var(--surface-dark);
+  --subtle: var(--subtle-dark);
+  --line: var(--line-dark);
+  --text: var(--text-dark);
+  --muted: var(--muted-dark);
+  --hero-bg: var(--hero-dark);
+  --danger: var(--danger-dark);
+  --danger-bg: var(--danger-bg-dark);
+  --success: var(--success-dark);
+  --info: var(--info-dark);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --subtle: light-dark(var(--subtle-light), var(--subtle-dark));
+    --line: light-dark(var(--line-light), var(--line-dark));
+    --text: light-dark(var(--text-light), var(--text-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --hero-bg: light-dark(var(--hero-light), var(--hero-dark));
+    --danger: light-dark(var(--danger-light), var(--danger-dark));
+    --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+    --success: light-dark(var(--success-light), var(--success-dark));
+    --info: light-dark(var(--info-light), var(--info-dark));
+  }
+}
