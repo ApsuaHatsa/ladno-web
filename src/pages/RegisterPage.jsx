@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Logo } from '../components/Logo';
-import { Button, Icon, Input } from '../components/ui';
+import { Button, Icon, Input, PasswordField } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import styles from './AuthShell.module.css';
@@ -12,9 +12,16 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [confirmError, setConfirmError] = useState('');
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (password !== confirmPassword) {
+      setConfirmError('Пароли не совпадают');
+      return;
+    }
+    setConfirmError('');
     signInStub(email.trim() || 'alex@example.com', name.trim() || 'Александр');
     navigate('/debts', { replace: true });
   }
@@ -48,6 +55,8 @@ export function RegisterPage() {
             onChange={(e) => setName(e.target.value)}
             placeholder="Александр"
             autoComplete="name"
+            enterKeyHint="next"
+            required
           />
 
           <Input
@@ -58,17 +67,41 @@ export function RegisterPage() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="alex@example.com"
             autoComplete="username"
+            spellCheck={false}
+            autoCapitalize="none"
+            autoCorrect="off"
+            enterKeyHint="next"
+            required
           />
 
-          <Input
+          <PasswordField
             name="password"
             label="Пароль"
-            type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (confirmError) setConfirmError('');
+            }}
             placeholder="Придумайте пароль"
+            hint="Минимум 8 символов, буквы и цифры"
             autoComplete="new-password"
-            allowPasswordToggle
+            enterKeyHint="next"
+            required
+          />
+
+          <PasswordField
+            name="confirmPassword"
+            label="Повтор пароля"
+            value={confirmPassword}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              if (confirmError) setConfirmError('');
+            }}
+            placeholder="Повторите пароль"
+            autoComplete="new-password"
+            enterKeyHint="done"
+            error={confirmError}
+            required
           />
 
           <Button type="submit" variant="primary">
