@@ -1,0 +1,58 @@
+import { useRouter } from '../context/RouterContext';
+import { Logo } from './Logo';
+import { BottomNav, Icon } from './ui';
+import styles from './AppShell.module.css';
+
+export function AppShell({ children, unreadCount = 0, headerAction = null }) {
+  const { pathname, navigate } = useRouter();
+
+  const navItems = [
+    { id: 'debts', path: '/debts', label: 'Долги', icon: 'wallet', badge: 0 },
+    {
+      id: 'notifications',
+      path: '/notifications',
+      label: 'События',
+      icon: 'bell',
+      badge: unreadCount,
+    },
+    { id: 'settings', path: '/settings', label: 'Настройки', icon: 'settings', badge: 0 },
+  ];
+
+  const isTabActive = (tabPath) =>
+    pathname === tabPath || pathname.startsWith(`${tabPath}/`);
+
+  return (
+    <div className={styles.shell}>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <Logo compact />
+
+          <nav className={styles.desktopNav} aria-label="Основная навигация">
+            {navItems.map((tab) => {
+              const active = isTabActive(tab.path);
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => navigate(tab.path)}
+                  className={`${styles.desktopNavBtn} ${active ? styles.desktopNavBtnActive : ''}`.trim()}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <Icon name={tab.icon} size={18} />
+                  <span>{tab.label}</span>
+                  {tab.badge > 0 && <span className={styles.badgeInline}>{tab.badge}</span>}
+                </button>
+              );
+            })}
+          </nav>
+
+          {headerAction}
+        </div>
+      </header>
+
+      <main className={styles.main}>{children}</main>
+
+      <BottomNav items={navItems} currentPath={pathname} onNavigate={navigate} />
+    </div>
+  );
+}
