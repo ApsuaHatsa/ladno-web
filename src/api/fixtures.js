@@ -86,7 +86,7 @@ export function createInitialMockState() {
         initial_amount: '900.00',
         remaining_amount: '900.00',
         repaid_amount: '0.00',
-        due_date: shiftDateIso(10),
+        due_date: null,
         comment: 'Вернуть на карту за билеты',
         status: 'active',
         overdue_days: 0,
