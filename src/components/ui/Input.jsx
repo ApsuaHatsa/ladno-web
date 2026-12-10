@@ -1,6 +1,10 @@
-import { useId, useState } from 'react';
-import { Icon } from './Icon';
-import styles from './Input.module.css';
+import {
+  FormField,
+  getControlBoxClassName,
+  getDescribedBy,
+  useFieldIds,
+} from './FormField';
+import styles from './FormField.module.css';
 
 export function Input({
   id,
@@ -9,52 +13,77 @@ export function Input({
   type = 'text',
   value,
   onChange,
+  onFocus,
   onBlur,
   placeholder = '',
   autoComplete,
   hint,
   error,
   required = false,
+  disabled = false,
+  readOnly = false,
+  min,
+  max,
+  step,
   minLength,
   maxLength,
   inputMode,
   enterKeyHint,
-  allowPasswordToggle = false,
+  prefix,
+  suffix,
+  rightAction,
   spellCheck,
   autoCapitalize,
   autoCorrect,
+  className = '',
 }) {
-  const generatedId = useId();
-  const inputId = id || generatedId;
-  const errorId = `${inputId}-error`;
-  const hintId = `${inputId}-hint`;
+  const { fieldId, hintId, errorId } = useFieldIds(id);
+  const describedBy = getDescribedBy({ hintId, errorId, hint, error });
 
-  const [revealed, setRevealed] = useState(false);
-  const isPassword = type === 'password' && allowPasswordToggle;
-  const effectiveType = isPassword && revealed ? 'text' : type;
-
-  const describedBy = [hint ? hintId : null, error ? errorId : null]
+  const inputClassName = [
+    styles.nativeControl,
+    prefix ? styles.withPrefix : '',
+    suffix ? styles.withSuffix : '',
+    rightAction ? styles.withAction : '',
+  ]
     .filter(Boolean)
-    .join(' ') || undefined;
+    .join(' ');
 
   return (
-    <div className={styles.field}>
-      {label && (
-        <label className={styles.label} htmlFor={inputId}>
-          {label}
-        </label>
-      )}
-      <div className={styles.controlWrap}>
+    <FormField
+      fieldId={fieldId}
+      hintId={hintId}
+      errorId={errorId}
+      label={label}
+      hint={hint}
+      error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
+    >
+      <div className={getControlBoxClassName({ error, disabled, readOnly })}>
+        {prefix && (
+          <span className={`${styles.affix} ${styles.prefix}`} aria-hidden="true">
+            {prefix}
+          </span>
+        )}
+
         <input
-          id={inputId}
+          id={fieldId}
           name={name}
-          type={effectiveType}
+          type={type}
           value={value}
           onChange={onChange}
+          onFocus={onFocus}
           onBlur={onBlur}
           placeholder={placeholder}
           autoComplete={autoComplete}
           required={required}
+          disabled={disabled}
+          readOnly={readOnly}
+          min={min}
+          max={max}
+          step={step}
           minLength={minLength}
           maxLength={maxLength}
           inputMode={inputMode}
@@ -64,30 +93,17 @@ export function Input({
           autoCorrect={autoCorrect}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={describedBy}
-          className={`${styles.input} ${isPassword ? styles.inputWithToggle : ''} ${error ? styles.inputError : ''}`.trim()}
+          className={inputClassName}
         />
-        {isPassword && (
-          <button
-            type="button"
-            className={styles.toggleBtn}
-            aria-pressed={revealed}
-            aria-label={revealed ? 'Скрыть пароль' : 'Показать пароль'}
-            onClick={() => setRevealed((v) => !v)}
-          >
-            <Icon name={revealed ? 'eye-off' : 'eye'} size={18} />
-          </button>
+
+        {suffix && !rightAction && (
+          <span className={`${styles.affix} ${styles.suffix}`} aria-hidden="true">
+            {suffix}
+          </span>
         )}
+
+        {rightAction && <div className={styles.actionSlot}>{rightAction}</div>}
       </div>
-      {hint && !error && (
-        <span id={hintId} className={styles.hint}>
-          {hint}
-        </span>
-      )}
-      {error && (
-        <span id={errorId} className={styles.error}>
-          {error}
-        </span>
-      )}
-    </div>
+    </FormField>
   );
 }

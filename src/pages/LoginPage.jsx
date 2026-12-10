@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Logo } from '../components/Logo';
-import { Button, Input } from '../components/ui';
+import { Button, Input, PasswordField } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import styles from './AuthShell.module.css';
@@ -50,15 +50,12 @@ export function LoginPage() {
             required
           />
 
-          <Input
+          <PasswordField
             name="password"
             label="Пароль"
-            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••••"
             autoComplete="current-password"
-            allowPasswordToggle
             required
           />
 

@@ -1,7 +1,11 @@
 export { BottomNav } from './BottomNav';
 export { Button } from './Button';
+export { FormField } from './FormField';
 export { ICON_NAMES, Icon } from './Icon';
 export { Input } from './Input';
 export { Modal } from './Modal';
+export { PasswordField } from './PasswordField';
+export { Select } from './Select';
 export { TabSwitch } from './TabSwitch';
+export { Textarea } from './Textarea';
 export { Toggle } from './Toggle';

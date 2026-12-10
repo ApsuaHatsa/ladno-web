@@ -1,0 +1,166 @@
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+import {
+  authApi,
+  clearStoredSession,
+  debtsApi,
+  meApi,
+  notificationsApi,
+  resetMockState,
+  setMockConfig,
+  setStoredSession,
+} from './index.js';
+
+function createMemoryStorage() {
+  const store = new Map();
+  return {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, val) => store.set(key, String(val)),
+    removeItem: (key) => store.delete(key),
+    clear: () => store.clear(),
+    dump: () => Array.from(store.entries()).map(([k, v]) => `${k}=${v}`).join('\n'),
+  };
+}
+
+let storage;
+
+beforeEach(() => {
+  storage = createMemoryStorage();
+  globalThis.localStorage = storage;
+  resetMockState();
+  setMockConfig({ delayMs: 0, scenario: 'default' });
+  clearStoredSession();
+});
+
+describe('ladno-web mock API layer', () => {
+  it('reproduces success login, debts summary, CRUD, repayment and history without saving passwords', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    assert.equal(session.token_type, 'bearer');
+    assert.equal(session.user.email, 'alex@example.com');
+    setStoredSession(session);
+
+    assert.equal(storage.dump().includes('Password123'), false);
+
+    const summary = await debtsApi.getSummary('i_owe');
+    assert.equal(summary.active_count, 3);
+    assert.equal(summary.overdue_count, 1);
+    assert.equal(summary.total_remaining, '4500.00');
+
+    const created = await debtsApi.create({
+      direction: 'owed_to_me',
+      counterparty_name: 'Игорь',
+      amount: '1500.50',
+      comment: 'Такси',
+    });
+    assert.equal(created.remaining_amount, '1500.50');
+    assert.equal(created.status, 'active');
+
+    const repRes = await debtsApi.recordRepayment(created.id, {
+      mode: 'partial',
+      amount: '500.25',
+      repayment_date: '2026-12-10',
+      note: 'Часть наличными',
+    });
+    assert.equal(repRes.repayment.amount, '500.25');
+    assert.equal(repRes.debt.remaining_amount, '1000.25');
+    assert.equal(repRes.debt.repaid_amount, '500.25');
+
+    const history = await debtsApi.getHistory(created.id);
+    assert.equal(history.items.length, 2);
+
+    const closedList = await debtsApi.getList({ status: 'closed' });
+    assert.equal(closedList.total, 1);
+
+    const notifs = await notificationsApi.getList();
+    assert.equal(notifs.unread_count, 1);
+    const readRes = await notificationsApi.markRead({ mark_all: true });
+    assert.equal(readRes.unread_count, 0);
+
+    const settings = await meApi.updateSettings({ theme: 'dark' });
+    assert.equal(settings.theme, 'dark');
+  });
+
+  it('never stores newly registered user passwords in localStorage', async () => {
+    const secret = 'SuperSecret99';
+    const res = await authApi.register({
+      name: 'Тамаз',
+      email: 'tamaz@example.com',
+      password: secret,
+    });
+    setStoredSession(res);
+
+    assert.equal(res.user.email, 'tamaz@example.com');
+    assert.equal('password' in res.user, false);
+    assert.equal(storage.dump().includes(secret), false);
+  });
+
+  it('reproduces empty state via empty account and empty scenario', async () => {
+    const emptySession = await authApi.login({
+      email: 'empty@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(emptySession);
+
+    const list = await debtsApi.getList({ direction: 'i_owe' });
+    const summary = await debtsApi.getSummary('i_owe');
+    const notifs = await notificationsApi.getList();
+
+    assert.deepEqual(list, { total: 0, items: [] });
+    assert.equal(summary.total_remaining, '0.00');
+    assert.equal(summary.active_count, 0);
+    assert.deepEqual(notifs, { unread_count: 0, items: [] });
+
+    const alexSession = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(alexSession);
+    setMockConfig({ scenario: 'empty' });
+    assert.deepEqual(await debtsApi.getList(), { total: 0, items: [] });
+  });
+
+  it('reproduces configurable delay and abort support', async () => {
+    setMockConfig({ delayMs: 60 });
+    const started = Date.now();
+    await authApi.login({ email: 'alex@example.com', password: 'Password123' });
+    assert.ok(Date.now() - started >= 45);
+
+    setMockConfig({ delayMs: 500 });
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 20);
+    await assert.rejects(
+      () =>
+        authApi.login(
+          { email: 'alex@example.com', password: 'Password123' },
+          { signal: controller.signal },
+        ),
+      { name: 'AbortError' },
+    );
+  });
+
+  it('reproduces auth, validation and server errors matching contract', async () => {
+    await assert.rejects(
+      () => authApi.login({ email: 'alex@example.com', password: 'WrongPass1' }),
+      { status: 401, code: 'invalid_credentials' },
+    );
+
+    await assert.rejects(
+      () => authApi.login({ email: 'error@example.com', password: 'Password123' }),
+      { status: 500, code: 'server_error' },
+    );
+
+    await assert.rejects(
+      () => authApi.register({ name: '', email: 'bad', password: '123' }),
+      (err) => err.status === 422 && err.code === 'validation_error' && err.details.length === 3,
+    );
+
+    setMockConfig({ scenario: 'error' });
+    await assert.rejects(
+      () => authApi.login({ email: 'alex@example.com', password: 'Password123' }),
+      { status: 503, code: 'service_unavailable' },
+    );
+  });
+});
