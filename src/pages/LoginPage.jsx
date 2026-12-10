@@ -1,27 +1,55 @@
 import { useState } from 'react';
+import { USE_MOCKS } from '../api';
 import { Logo } from '../components/Logo';
 import { Button, Input, PasswordField } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import styles from './AuthShell.module.css';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function LoginPage() {
-  const { signInStub } = useAuth();
+  const { login } = useAuth();
   const { navigate } = useRouter();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [emailError, setEmailError] = useState('');
+  const [touched, setTouched] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [authError, setAuthError] = useState('');
 
-  function handleSubmit(e) {
+  const trimmedEmail = email.trim();
+  const isEmailValid = EMAIL_RE.test(trimmedEmail);
+  const showEmailError = (touched.email || touched.submit) && !isEmailValid;
+  const emailError = showEmailError
+    ? trimmedEmail
+      ? 'Проверьте формат: name@example.com'
+      : 'Введите электронную почту'
+    : '';
+
+  const passwordError =
+    (touched.password || touched.submit) && !password ? 'Введите пароль' : '';
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!email.trim()) {
-      setEmailError('Введите электронную почту');
+    setTouched({ email: true, password: true, submit: true });
+    setAuthError('');
+
+    if (!isEmailValid || !password) {
       return;
     }
-    setEmailError('');
-    signInStub(email.trim());
-    navigate('/debts', { replace: true });
+
+    setSubmitting(true);
+    try {
+      await login({ email: trimmedEmail, password });
+      navigate('/debts', { replace: true });
+    } catch (err) {
+      setAuthError(
+        err?.message || 'Проверьте почту и пароль или восстановите доступ.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -30,7 +58,9 @@ export function LoginPage() {
         <Logo />
 
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Вход</h1>
+          <h1 className={styles.title}>
+            {authError ? 'С возвращением' : 'Вход'}
+          </h1>
           <p className={styles.subtitle}>Войдите, чтобы увидеть свои записи.</p>
         </div>
 
@@ -40,12 +70,14 @@ export function LoginPage() {
             label="Электронная почта"
             type="email"
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (emailError) setEmailError('');
-            }}
-            placeholder="alex@example.com"
+            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+            placeholder="name@example.com"
             autoComplete="username"
+            spellCheck={false}
+            autoCapitalize="none"
+            autoCorrect="off"
+            enterKeyHint="next"
             error={emailError}
             required
           />
@@ -55,22 +87,62 @@ export function LoginPage() {
             label="Пароль"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
             autoComplete="current-password"
+            enterKeyHint="done"
+            error={passwordError}
             required
           />
 
-          <Button type="submit" variant="primary">
-            Войти
+          <div className={styles.forgotRow}>
+            <button
+              type="button"
+              className={styles.linkBtn}
+              onClick={() => navigate('/forgot-password')}
+            >
+              Забыли пароль?
+            </button>
+          </div>
+
+          {authError && (
+            <div className={styles.errorCard} role="alert">
+              <span className={styles.errorTitle}>Не удалось войти</span>
+              <span className={styles.errorText}>{authError}</span>
+            </div>
+          )}
+
+          <Button type="submit" variant="primary" loading={submitting}>
+            {authError ? 'Попробовать снова' : 'Войти'}
           </Button>
 
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => navigate('/register')}
-          >
-            Создать аккаунт
-          </Button>
+          {authError ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => navigate('/forgot-password')}
+            >
+              Восстановить пароль
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => navigate('/register')}
+            >
+              Создать аккаунт
+            </Button>
+          )}
         </form>
+
+        {authError && (
+          <p className={styles.legal}>Ваши записи никуда не пропали.</p>
+        )}
+
+        {USE_MOCKS && (
+          <div className={styles.demoNote}>
+            Мок-режим: вход <b>alex@example.com</b> / <b>Password123</b> (ошибка: пароль <b>error123</b>)
+          </div>
+        )}
       </div>
 
       <footer className={styles.footer}>ladno · личный учет долгов</footer>

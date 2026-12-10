@@ -3,12 +3,13 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { DebtsPage } from './pages/DebtsPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SettingsPage } from './pages/SettingsPage';
 
-const GUEST_ROUTES = new Set(['/login', '/register']);
+const GUEST_ROUTES = new Set(['/login', '/register', '/forgot-password']);
 
 function AppRoutes() {
   const { isAuthenticated } = useAuth();
@@ -24,6 +25,7 @@ function AppRoutes() {
 
   if (!isAuthenticated) {
     if (pathname === '/register') return <RegisterPage />;
+    if (pathname === '/forgot-password') return <ForgotPasswordPage />;
     return <LoginPage />;
   }
 
