@@ -71,23 +71,6 @@ export function AuthProvider({ children }) {
     [applySession],
   );
 
-  const signInStub = useCallback(
-    (email = 'alex@example.com', name = 'Александр') => {
-      applySession({
-        access_token: `mock_access_1_${Date.now().toString(36)}`,
-        refresh_token: `mock_refresh_1_${Date.now().toString(36)}`,
-        token_type: 'bearer',
-        user: {
-          id: 1,
-          name,
-          email,
-          created_at: new Date().toISOString(),
-        },
-      });
-    },
-    [applySession],
-  );
-
   const logout = useCallback(async () => {
     const refreshToken = getStoredSession()?.refresh_token;
     try {
@@ -111,7 +94,6 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
-        signInStub,
         signOut: logout,
         applySession,
       }}

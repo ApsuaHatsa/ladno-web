@@ -117,6 +117,19 @@
   line-height: 1.45;
 }
 
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.ruleOk {
+  color: var(--success);
+  font-weight: 500;
+}
+
 .legal {
   margin: 0;
   font-size: 0.82rem;
