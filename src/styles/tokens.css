@@ -4,30 +4,32 @@
   --bg-light: #f3f7fa;
   --surface-light: #ffffff;
   --subtle-light: #e8f0f5;
-  --line-light: #e2e8f0;
+  --line-light: #d9e5ed;
   --text-light: #142e40;
   --muted-light: #597080;
   --hero-light: #142e40;
+  --primary-light: #29a9e0;
+  --primary-hover-light: #0879a8;
+  --on-primary-light: #ffffff;
   --danger-light: #b92f4f;
-  --danger-bg-light: #ffebee;
+  --danger-bg-light: #fdebf0;
   --success-light: #147b63;
   --info-light: #0879a8;
 
   --bg-dark: #0d1721;
   --surface-dark: #172532;
-  --subtle-dark: #1f3142;
-  --line-dark: #283c4f;
+  --subtle-dark: #213544;
+  --line-dark: #213544;
   --text-dark: #eff7fc;
-  --muted-dark: #94a9b9;
+  --muted-dark: #a6bac9;
   --hero-dark: #172532;
-  --danger-dark: #f4728c;
-  --danger-bg-dark: #381822;
+  --primary-dark: #41b7e8;
+  --primary-hover-dark: #68d0f5;
+  --on-primary-dark: #eff7fc;
+  --danger-dark: #ff91a7;
+  --danger-bg-dark: #402735;
   --success-dark: #34d399;
   --info-dark: #68d0f5;
-
-  --primary: #29a9e0;
-  --primary-hover: #1b95ca;
-  --on-primary: #ffffff;
 
   --bg: var(--bg-light);
   --surface: var(--surface-light);
@@ -37,15 +39,19 @@
   --muted: var(--muted-light);
   --hero-bg: var(--hero-light);
   --hero-text: #ffffff;
+  --primary: var(--primary-light);
+  --primary-hover: var(--primary-hover-light);
+  --on-primary: var(--on-primary-light);
   --danger: var(--danger-light);
   --danger-bg: var(--danger-bg-light);
   --success: var(--success-light);
   --info: var(--info-light);
 
-  --radius-sm: 10px;
+  --radius-sm: 12px;
   --radius-md: 14px;
+  --radius-btn: 16px;
   --radius-lg: 20px;
-  --shadow-card: 0 2px 10px rgba(20, 46, 64, 0.05);
+  --shadow-card: 0 2px 10px rgba(20, 46, 64, 0.04);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -58,6 +64,9 @@
     --text: var(--text-dark);
     --muted: var(--muted-dark);
     --hero-bg: var(--hero-dark);
+    --primary: var(--primary-dark);
+    --primary-hover: var(--primary-hover-dark);
+    --on-primary: var(--on-primary-dark);
     --danger: var(--danger-dark);
     --danger-bg: var(--danger-bg-dark);
     --success: var(--success-dark);
@@ -79,6 +88,9 @@
   --text: var(--text-dark);
   --muted: var(--muted-dark);
   --hero-bg: var(--hero-dark);
+  --primary: var(--primary-dark);
+  --primary-hover: var(--primary-hover-dark);
+  --on-primary: var(--on-primary-dark);
   --danger: var(--danger-dark);
   --danger-bg: var(--danger-bg-dark);
   --success: var(--success-dark);
@@ -95,6 +107,9 @@
     --text: light-dark(var(--text-light), var(--text-dark));
     --muted: light-dark(var(--muted-light), var(--muted-dark));
     --hero-bg: light-dark(var(--hero-light), var(--hero-dark));
+    --primary: light-dark(var(--primary-light), var(--primary-dark));
+    --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+    --on-primary: light-dark(var(--on-primary-light), var(--on-primary-dark));
     --danger: light-dark(var(--danger-light), var(--danger-dark));
     --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
     --success: light-dark(var(--success-light), var(--success-dark));
