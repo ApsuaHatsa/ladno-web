@@ -1,0 +1,198 @@
+import {
+  API_BASE_URL,
+  USE_MOCKS,
+  clearStoredSession,
+  getStoredSession,
+  setStoredSession,
+} from './config.js';
+import { createApiError } from './errors.js';
+import { handleMockRequest } from './mockServer.js';
+
+let refreshPromise = null;
+let onSessionLost = null;
+
+export function registerSessionLostHandler(fn) {
+  onSessionLost = fn;
+}
+
+function buildQuery(params = {}) {
+  const sp = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      sp.set(key, String(value));
+    }
+  });
+  const str = sp.toString();
+  return str ? `?${str}` : '';
+}
+
+async function rawFetch(
+  method,
+  path,
+  body = null,
+  query = {},
+  withAuth = true,
+  signal,
+) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (withAuth) {
+    const session = getStoredSession();
+    if (session?.access_token) {
+      headers.Authorization = `Bearer ${session.access_token}`;
+    }
+  }
+
+  const res = await fetch(`${API_BASE_URL}${path}${buildQuery(query)}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+    signal,
+  });
+
+  if (res.status === 204) return null;
+
+  let payload = null;
+  try {
+    payload = await res.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!res.ok) {
+    throw createApiError(
+      res.status,
+      payload?.code || 'http_error',
+      payload?.message || 'Ошибка сервера',
+      payload?.details || [],
+    );
+  }
+
+  return payload;
+}
+
+async function refreshTokens() {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    const session = getStoredSession();
+    if (!session?.refresh_token) {
+      throw createApiError(401, 'no_refresh_token', 'Отсутствует refresh token');
+    }
+
+    const data = USE_MOCKS
+      ? await handleMockRequest('POST', '/auth/refresh', {
+          refresh_token: session.refresh_token,
+        })
+      : await rawFetch(
+          'POST',
+          '/auth/refresh',
+          { refresh_token: session.refresh_token },
+          {},
+          false,
+        );
+
+    setStoredSession(data);
+    return data;
+  })().finally(() => {
+    refreshPromise = null;
+  });
+
+  return refreshPromise;
+}
+
+export async function apiRequest(
+  method,
+  path,
+  { body = null, query = {}, auth = true, signal } = {},
+) {
+  const exec = () =>
+    USE_MOCKS
+      ? handleMockRequest(method, path, body, query, { signal })
+      : rawFetch(method, path, body, query, auth, signal);
+
+  try {
+    return await exec();
+  } catch (err) {
+    if (err?.status === 401 && auth && path !== '/auth/refresh') {
+      try {
+        await refreshTokens();
+        return await exec();
+      } catch {
+        clearStoredSession();
+        if (onSessionLost) onSessionLost();
+        throw err;
+      }
+    }
+    throw err;
+  }
+}
+
+export const authApi = {
+  register: (data, options) =>
+    apiRequest('POST', '/auth/register', { ...options, body: data, auth: false }),
+  login: (data, options) =>
+    apiRequest('POST', '/auth/login', { ...options, body: data, auth: false }),
+  refresh: (refreshToken, options) =>
+    apiRequest('POST', '/auth/refresh', {
+      ...options,
+      body: { refresh_token: refreshToken },
+      auth: false,
+    }),
+  logout: (refreshToken, options) =>
+    apiRequest('POST', '/auth/logout', {
+      ...options,
+      body: { refresh_token: refreshToken },
+      auth: true,
+    }),
+  requestPasswordReset: (email, options) =>
+    apiRequest('POST', '/auth/password/reset-request', {
+      ...options,
+      body: { email },
+      auth: false,
+    }),
+  confirmPasswordReset: (data, options) =>
+    apiRequest('POST', '/auth/password/resets', {
+      ...options,
+      body: data,
+      auth: false,
+    }),
+  changePassword: (data, options) =>
+    apiRequest('POST', '/auth/password/change', {
+      ...options,
+      body: data,
+      auth: true,
+    }),
+};
+
+export const meApi = {
+  getProfile: (options) => apiRequest('GET', '/me', options),
+  getSettings: (options) => apiRequest('GET', '/me/settings', options),
+  updateSettings: (patch, options) =>
+    apiRequest('PATCH', '/me/settings', { ...options, body: patch }),
+};
+
+export const debtsApi = {
+  getSummary: (direction, options) =>
+    apiRequest('GET', '/debts/summary', { ...options, query: { direction } }),
+  getList: (params, options) =>
+    apiRequest('GET', '/debts', { ...options, query: params }),
+  getById: (debtId, options) =>
+    apiRequest('GET', `/debts/${debtId}`, options),
+  create: (data, options) =>
+    apiRequest('POST', '/debts', { ...options, body: data }),
+  update: (debtId, patch, options) =>
+    apiRequest('PATCH', `/debts/${debtId}`, { ...options, body: patch }),
+  remove: (debtId, options) =>
+    apiRequest('DELETE', `/debts/${debtId}`, options),
+  recordRepayment: (debtId, data, options) =>
+    apiRequest('POST', `/debts/${debtId}/repayments`, { ...options, body: data }),
+  getHistory: (debtId, options) =>
+    apiRequest('GET', `/debts/${debtId}/history`, options),
+};
+
+export const notificationsApi = {
+  getList: (params, options) =>
+    apiRequest('GET', '/notifications', { ...options, query: params }),
+  markRead: (body, options) =>
+    apiRequest('PATCH', '/notifications/read', { ...options, body }),
+};
