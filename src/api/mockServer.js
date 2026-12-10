@@ -240,11 +240,12 @@ function handleAuthRoute(method, path, body, state) {
     }
 
     const user = state.users.find((u) => u.email.toLowerCase() === email);
-    const validPassword = user
-      ? DEMO_SEED_IDS.has(user.id)
-        ? password === DEMO_LOGIN_SECRET
-        : isStrongPassword(password)
-      : false;
+    const validPassword =
+      user && password !== 'error123'
+        ? DEMO_SEED_IDS.has(user.id)
+          ? password === DEMO_LOGIN_SECRET
+          : isStrongPassword(password)
+        : false;
 
     if (!user || !validPassword) {
       throw createApiError(

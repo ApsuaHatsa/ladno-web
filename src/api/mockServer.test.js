@@ -148,6 +148,11 @@ describe('ladno-web mock API layer', () => {
     );
 
     await assert.rejects(
+      () => authApi.login({ email: 'alex@example.com', password: 'error123' }),
+      { status: 401, code: 'invalid_credentials' },
+    );
+
+    await assert.rejects(
       () => authApi.login({ email: 'error@example.com', password: 'Password123' }),
       { status: 500, code: 'server_error' },
     );

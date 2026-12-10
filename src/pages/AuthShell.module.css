@@ -17,6 +17,7 @@
 .topBar {
   display: flex;
   align-items: center;
+  min-height: 40px;
 }
 
 .backBtn {
@@ -43,6 +44,7 @@
   margin: 0;
   font-size: 1.7rem;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .subtitle {
@@ -55,6 +57,80 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.forgotRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}
+
+.linkBtn {
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 2px;
+}
+
+.linkBtn:hover {
+  text-decoration: underline;
+}
+
+.errorCard {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.errorTitle {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.errorText {
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.infoCard {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.infoText {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.legal {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.demoNote {
+  background-color: var(--subtle);
+  color: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.45;
 }
 
 .footer {

@@ -7,15 +7,15 @@ import { useTheme } from '../context/ThemeContext';
 import styles from './ShellPages.module.css';
 
 export function SettingsPage() {
-  const { user, signOut } = useAuth();
+  const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const { navigate } = useRouter();
   const [pushDemo, setPushDemo] = useState(true);
   const [logoutModal, setLogoutModal] = useState(false);
 
-  function handleLogout() {
+  async function handleLogout() {
     setLogoutModal(false);
-    signOut();
+    await logout();
     navigate('/login', { replace: true });
   }
 
