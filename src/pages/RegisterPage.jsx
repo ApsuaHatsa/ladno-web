@@ -3,27 +3,68 @@ import { Logo } from '../components/Logo';
 import { Button, Icon, Input, PasswordField } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
+import { checkPasswordRules, getEmailError } from '../utils/validation';
 import styles from './AuthShell.module.css';
 
 export function RegisterPage() {
-  const { signInStub } = useAuth();
+  const { register } = useAuth();
   const { navigate } = useRouter();
 
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [confirmError, setConfirmError] = useState('');
+  const [touched, setTouched] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState('');
 
-  function handleSubmit(e) {
+  const trimmedEmail = email.trim();
+  const trimmedName = name.trim();
+  const rawEmailError = getEmailError(email);
+  const nameRawError = !trimmedName ? 'Укажите ваше имя' : '';
+  const pwRules = checkPasswordRules(password);
+  const passwordRawError = !pwRules.isValid
+    ? 'Минимум 8 символов, буквы и цифры'
+    : '';
+  const confirmRawError =
+    !confirmPassword || password !== confirmPassword
+      ? 'Пароли не совпадают'
+      : '';
+
+  const emailError = touched.email || touched.submit ? rawEmailError : '';
+  const nameError = touched.name || touched.submit ? nameRawError : '';
+  const passwordError =
+    touched.password || touched.submit ? passwordRawError : '';
+  const confirmError = touched.confirm || touched.submit ? confirmRawError : '';
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (password !== confirmPassword) {
-      setConfirmError('Пароли не совпадают');
+    setTouched({
+      email: true,
+      name: true,
+      password: true,
+      confirm: true,
+      submit: true,
+    });
+    setServerError('');
+
+    if (rawEmailError || nameRawError || passwordRawError || confirmRawError) {
       return;
     }
-    setConfirmError('');
-    signInStub(email.trim() || 'alex@example.com', name.trim() || 'Александр');
-    navigate('/debts', { replace: true });
+
+    setSubmitting(true);
+    try {
+      await register({
+        name: trimmedName,
+        email: trimmedEmail,
+        password,
+      });
+      navigate('/debts', { replace: true });
+    } catch (err) {
+      setServerError(err?.message || 'Не удалось создать аккаунт');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -49,28 +90,35 @@ export function RegisterPage() {
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <Input
-            name="name"
-            label="Ваше имя"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Александр"
-            autoComplete="name"
-            enterKeyHint="next"
-            required
-          />
-
-          <Input
             name="email"
             label="Электронная почта"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="alex@example.com"
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (serverError) setServerError('');
+            }}
+            onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+            placeholder="name@example.com"
             autoComplete="username"
             spellCheck={false}
             autoCapitalize="none"
             autoCorrect="off"
             enterKeyHint="next"
+            error={emailError}
+            required
+          />
+
+          <Input
+            name="name"
+            label="Ваше имя"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
+            placeholder="Александр"
+            autoComplete="name"
+            enterKeyHint="next"
+            error={nameError}
             required
           />
 
@@ -78,33 +126,45 @@ export function RegisterPage() {
             name="password"
             label="Пароль"
             value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (confirmError) setConfirmError('');
-            }}
+            onChange={(e) => setPassword(e.target.value)}
+            onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
             placeholder="Придумайте пароль"
-            hint="Минимум 8 символов, буквы и цифры"
             autoComplete="new-password"
             enterKeyHint="next"
+            error={passwordError}
             required
           />
 
           <PasswordField
             name="confirmPassword"
-            label="Повтор пароля"
+            label="Подтверждение пароля"
             value={confirmPassword}
-            onChange={(e) => {
-              setConfirmPassword(e.target.value);
-              if (confirmError) setConfirmError('');
-            }}
-            placeholder="Повторите пароль"
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            onBlur={() => setTouched((prev) => ({ ...prev, confirm: true }))}
+            placeholder="Подтвердите пароль"
             autoComplete="new-password"
             enterKeyHint="done"
             error={confirmError}
             required
           />
 
-          <Button type="submit" variant="primary">
+          <div className={styles.rules} aria-live="polite">
+            <span className={pwRules.hasMinLength ? styles.ruleOk : ''}>
+              {pwRules.hasMinLength ? '✓' : '·'} Не менее 8 символов
+            </span>
+            <span className={pwRules.hasLettersAndDigits ? styles.ruleOk : ''}>
+              {pwRules.hasLettersAndDigits ? '✓' : '·'} Есть буквы и цифры
+            </span>
+          </div>
+
+          {serverError && (
+            <div className={styles.errorCard} role="alert">
+              <span className={styles.errorTitle}>Ошибка регистрации</span>
+              <span className={styles.errorText}>{serverError}</span>
+            </div>
+          )}
+
+          <Button type="submit" variant="primary" loading={submitting}>
             Зарегистрироваться
           </Button>
 
@@ -116,6 +176,10 @@ export function RegisterPage() {
             Уже есть аккаунт
           </Button>
         </form>
+
+        <p className={styles.legal}>
+          Продолжая, вы принимаете условия сервиса и политику конфиденциальности.
+        </p>
       </div>
 
       <footer className={styles.footer}>ladno · личный учет долгов</footer>

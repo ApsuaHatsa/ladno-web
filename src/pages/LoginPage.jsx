@@ -4,9 +4,8 @@ import { Logo } from '../components/Logo';
 import { Button, Input, PasswordField } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
+import { getEmailError } from '../utils/validation';
 import styles from './AuthShell.module.css';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -19,13 +18,8 @@ export function LoginPage() {
   const [authError, setAuthError] = useState('');
 
   const trimmedEmail = email.trim();
-  const isEmailValid = EMAIL_RE.test(trimmedEmail);
-  const showEmailError = (touched.email || touched.submit) && !isEmailValid;
-  const emailError = showEmailError
-    ? trimmedEmail
-      ? 'Проверьте формат: name@example.com'
-      : 'Введите электронную почту'
-    : '';
+  const rawEmailError = getEmailError(email);
+  const emailError = touched.email || touched.submit ? rawEmailError : '';
 
   const passwordError =
     (touched.password || touched.submit) && !password ? 'Введите пароль' : '';
@@ -35,7 +29,7 @@ export function LoginPage() {
     setTouched({ email: true, password: true, submit: true });
     setAuthError('');
 
-    if (!isEmailValid || !password) {
+    if (rawEmailError || !password) {
       return;
     }
 
