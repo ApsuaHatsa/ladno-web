@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { debtsApi } from '../api';
+import { AppShell } from '../components/AppShell';
+import { DebtForm } from '../components/DebtForm';
+import { Icon } from '../components/ui';
+import { useRouter } from '../context/RouterContext';
+import styles from './ShellPages.module.css';
+
+export function NewDebtPage() {
+  const { search, navigate } = useRouter();
+  const params = new URLSearchParams(search);
+  const initialDirection =
+    params.get('direction') === 'owed_to_me' ? 'owed_to_me' : 'i_owe';
+
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState('');
+
+  async function handleCreate(payload) {
+    setSubmitting(true);
+    setServerError('');
+    try {
+      await debtsApi.create(payload);
+      navigate(`/debts?direction=${payload.direction}`, { replace: true });
+    } catch (err) {
+      setServerError(err?.message || 'Не удалось сохранить долг');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <AppShell unreadCount={2}>
+      <div className={styles.stack}>
+        <div className={styles.subHeader}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            aria-label="Назад к списку долгов"
+            onClick={() => navigate(`/debts?direction=${initialDirection}`)}
+          >
+            <Icon name="arrow-left" size={20} />
+          </button>
+          <h1 className={styles.pageTitle}>Новый долг</h1>
+        </div>
+
+        <DebtForm
+          initialDirection={initialDirection}
+          submitLabel="Сохранить долг"
+          submitting={submitting}
+          serverError={serverError}
+          onSubmit={handleCreate}
+          onCancel={() => navigate(`/debts?direction=${initialDirection}`)}
+        />
+      </div>
+    </AppShell>
+  );
+}

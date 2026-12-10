@@ -3,16 +3,25 @@ import { describe, it } from 'node:test';
 import {
   formatDueDate,
   formatMoney,
+  formatSummaryMeta,
   getDebtStatusMeta,
   pluralizeDays,
 } from './format.js';
 
 describe('debt formatting and status helpers', () => {
-  it('formats rubles and due dates cleanly', () => {
+  it('formats rubles, due dates and summary counts cleanly', () => {
     assert.equal(formatMoney('3400.00'), '3\u00a0400 ₽');
     assert.equal(formatMoney('500.25'), '500,25 ₽');
     assert.equal(formatDueDate(null), 'Без срока');
     assert.equal(formatDueDate('2026-11-28'), 'До 28 ноября');
+    assert.equal(
+      formatSummaryMeta({ active_count: 3, overdue_count: 1 }),
+      '3 открытых · 1 просрочен',
+    );
+    assert.equal(
+      formatSummaryMeta({ active_count: 1, overdue_count: 0 }),
+      '1 открытый',
+    );
   });
 
   it('pluralizes Russian days properly', () => {
@@ -23,41 +32,79 @@ describe('debt formatting and status helpers', () => {
     assert.equal(pluralizeDays(21), '21 день');
   });
 
-  it('derives overdue, partial repayment, no-due-date, closed and active states', () => {
-    const overdue = getDebtStatusMeta({
-      status: 'overdue',
-      overdue_days: 3,
-      repaid_amount: '0.00',
-      due_date: '2026-11-28',
-    });
+  it('derives all 5 debt statuses plus partial repayment', () => {
+    const ref = new Date(2026, 11, 10);
+
+    const overdue = getDebtStatusMeta(
+      {
+        status: 'overdue',
+        overdue_days: 3,
+        repaid_amount: '0.00',
+        due_date: '2026-12-07',
+      },
+      ref,
+    );
     assert.equal(overdue.tone, 'danger');
     assert.equal(overdue.text, 'Просрочен · 3 дня');
 
-    const partial = getDebtStatusMeta({
-      status: 'active',
-      overdue_days: 0,
-      repaid_amount: '2500.00',
-      due_date: '2026-12-25',
-    });
+    const dueSoon = getDebtStatusMeta(
+      {
+        status: 'active',
+        overdue_days: 0,
+        repaid_amount: '0.00',
+        due_date: '2026-12-12',
+      },
+      ref,
+    );
+    assert.equal(dueSoon.tone, 'info');
+    assert.equal(dueSoon.text, 'Скоро возврат · через 2 дня');
+
+    const partial = getDebtStatusMeta(
+      {
+        status: 'active',
+        overdue_days: 0,
+        repaid_amount: '2500.00',
+        due_date: '2026-12-25',
+      },
+      ref,
+    );
     assert.equal(partial.tone, 'info');
     assert.equal(partial.hasPartial, true);
     assert.equal(partial.text, 'Возвращено 2\u00a0500 ₽');
 
-    const noDue = getDebtStatusMeta({
-      status: 'active',
-      overdue_days: 0,
-      repaid_amount: '0.00',
-      due_date: null,
-    });
+    const active = getDebtStatusMeta(
+      {
+        status: 'active',
+        overdue_days: 0,
+        repaid_amount: '0.00',
+        due_date: '2026-12-25',
+      },
+      ref,
+    );
+    assert.equal(active.tone, 'success');
+    assert.equal(active.text, 'В срок');
+
+    const noDue = getDebtStatusMeta(
+      {
+        status: 'active',
+        overdue_days: 0,
+        repaid_amount: '0.00',
+        due_date: null,
+      },
+      ref,
+    );
     assert.equal(noDue.tone, 'muted');
     assert.equal(noDue.text, 'Бессрочный');
 
-    const closed = getDebtStatusMeta({
-      status: 'closed',
-      overdue_days: 0,
-      repaid_amount: '1200.00',
-      due_date: null,
-    });
+    const closed = getDebtStatusMeta(
+      {
+        status: 'closed',
+        overdue_days: 0,
+        repaid_amount: '1200.00',
+        due_date: null,
+      },
+      ref,
+    );
     assert.equal(closed.tone, 'muted');
     assert.equal(closed.text, 'Закрыт');
   });

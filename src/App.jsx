@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { DebtsPage } from './pages/DebtsPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
+import { NewDebtPage } from './pages/NewDebtPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -29,6 +30,7 @@ function AppRoutes() {
     return <LoginPage />;
   }
 
+  if (pathname === '/debts/new') return <NewDebtPage />;
   if (pathname === '/notifications') return <NotificationsPage />;
   if (pathname === '/settings') return <SettingsPage />;
   return <DebtsPage />;

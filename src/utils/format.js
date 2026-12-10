@@ -3,18 +3,36 @@ const RU_MONEY_FORMATTER = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
 });
 
+const DUE_SOON_DAYS = 3;
+
 export function formatMoney(value) {
   const num = Number(value || 0);
   if (!Number.isFinite(num)) return '0 ₽';
   return `${RU_MONEY_FORMATTER.format(num)} ₽`;
 }
 
+function parseIsoDateLocal(isoDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+  if (!match) return null;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
 export function formatDueDate(isoDate) {
   if (!isoDate) return 'Без срока';
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate));
-  if (!match) return String(isoDate);
-  const dt = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const dt = parseIsoDateLocal(isoDate);
+  if (!dt) return String(isoDate);
   return `До ${dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`;
+}
+
+export function getDaysUntilDue(isoDate, referenceDate = new Date()) {
+  const due = parseIsoDateLocal(isoDate);
+  if (!due) return null;
+  const today = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+  );
+  return Math.round((due.getTime() - today.getTime()) / 86_400_000);
 }
 
 export function pluralizeDays(count) {
@@ -28,7 +46,29 @@ export function pluralizeDays(count) {
   return `${n} дней`;
 }
 
-export function getDebtStatusMeta(debt) {
+export function pluralizeRu(count, one, few, many) {
+  const n = Math.abs(Number(count) || 0);
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} ${one}`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${n} ${few}`;
+  }
+  return `${n} ${many}`;
+}
+
+export function formatSummaryMeta(summary) {
+  if (!summary) return '';
+  const activeCount = Number(summary.active_count || 0);
+  const overdueCount = Number(summary.overdue_count || 0);
+  const activeText = pluralizeRu(activeCount, 'открытый', 'открытых', 'открытых');
+  if (overdueCount > 0) {
+    return `${activeText} · ${overdueCount} просрочен`;
+  }
+  return activeText;
+}
+
+export function getDebtStatusMeta(debt, referenceDate = new Date()) {
   const repaid = Number(debt?.repaid_amount || 0);
   const hasPartial = repaid > 0 && debt?.status !== 'closed';
 
@@ -46,6 +86,21 @@ export function getDebtStatusMeta(debt) {
       tone: 'muted',
       text: 'Закрыт',
       hasPartial: false,
+    };
+  }
+
+  const daysLeft = getDaysUntilDue(debt?.due_date, referenceDate);
+  if (daysLeft !== null && daysLeft >= 0 && daysLeft <= DUE_SOON_DAYS) {
+    const when =
+      daysLeft === 0
+        ? 'сегодня'
+        : daysLeft === 1
+          ? 'завтра'
+          : `через ${pluralizeDays(daysLeft)}`;
+    return {
+      tone: 'info',
+      text: `Скоро возврат · ${when}`,
+      hasPartial,
     };
   }
 
