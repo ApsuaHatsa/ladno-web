@@ -66,6 +66,12 @@
   display: none;
 }
 
+.headerActionSlot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .desktopNav {
   display: none;
   gap: 8px;
@@ -120,6 +126,9 @@
 
   .headerInner {
     padding: 12px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
   }
 
   .mobileHeader {
@@ -128,10 +137,18 @@
 
   .desktopBrand {
     display: block;
+    justify-self: start;
   }
 
   .desktopNav {
     display: flex;
+    justify-self: center;
+  }
+
+  .headerActionSlot {
+    justify-self: end;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .main {
