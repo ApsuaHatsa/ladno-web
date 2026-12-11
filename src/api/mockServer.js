@@ -452,6 +452,14 @@ function handleMeRoute(method, path, body, state, userId) {
   }
 
   if (method === 'PATCH' && path === '/me/settings') {
+    const allowedThemes = new Set(['light', 'dark', 'system']);
+    if (body?.theme !== undefined && !allowedThemes.has(body.theme)) {
+      throw createApiError(
+        422,
+        'validation_error',
+        'Недопустимая тема оформления',
+      );
+    }
     const current = state.settingsByUser[userId] || createDefaultSettings();
     const updated = { ...current, ...(body || {}) };
     state.settingsByUser[userId] = updated;

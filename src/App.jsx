@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
+import { meApi } from './api';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationsProvider } from './context/NotificationsContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { AppearancePage } from './pages/AppearancePage';
 import { DebtClosedPage } from './pages/DebtClosedPage';
 import { DebtDetailPage } from './pages/DebtDetailPage';
 import { DebtsPage } from './pages/DebtsPage';
@@ -30,7 +32,22 @@ const GUEST_ROUTES = new Set([
 
 function AppRoutes() {
   const { isAuthenticated } = useAuth();
+  const { setTheme } = useTheme();
   const { pathname, navigate } = useRouter();
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const controller = new AbortController();
+    meApi
+      .getSettings({ signal: controller.signal })
+      .then((res) => {
+        if (!controller.signal.aborted && res?.theme) {
+          setTheme(res.theme);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [isAuthenticated, setTheme]);
 
   useEffect(() => {
     if (!isAuthenticated && !GUEST_ROUTES.has(pathname)) {
@@ -73,7 +90,7 @@ function AppRoutes() {
     return <SettingsSectionPage section="notifications" />;
   }
   if (pathname === '/settings/appearance') {
-    return <SettingsSectionPage section="appearance" />;
+    return <AppearancePage />;
   }
   if (pathname === '/settings/data') return <SettingsSectionPage section="data" />;
   if (pathname === '/settings' || pathname.startsWith('/settings/')) {

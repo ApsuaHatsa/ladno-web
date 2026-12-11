@@ -1,22 +1,19 @@
 import { useEffect, useState } from 'react';
 import { meApi } from '../api';
 import { AppShell } from '../components/AppShell';
-import { Button, Icon, TabSwitch } from '../components/ui';
+import { Button, Icon } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
-import { useTheme } from '../context/ThemeContext';
 import styles from './SettingsPage.module.css';
 
 const SECTION_TITLES = {
   profile: 'Личные данные',
   notifications: 'Уведомления',
-  appearance: 'Оформление',
   data: 'Данные и резервная копия',
 };
 
 export function SettingsSectionPage({ section }) {
   const { user } = useAuth();
-  const { theme, setTheme } = useTheme();
   const { navigate } = useRouter();
 
   const [profile, setProfile] = useState(user);
@@ -102,25 +99,6 @@ export function SettingsSectionPage({ section }) {
                 {loading && !profile?.email ? 'Загрузка...' : profile?.email || 'Не указана'}
               </span>
             </div>
-          </div>
-        )}
-
-        {section === 'appearance' && (
-          <div className={styles.sectionCard}>
-            <span className={styles.menuTitle}>Тема приложения</span>
-            <TabSwitch
-              ariaLabel="Выбор темы"
-              value={theme}
-              onChange={setTheme}
-              options={[
-                { value: 'light', label: 'Светлая' },
-                { value: 'dark', label: 'Тёмная' },
-                { value: 'system', label: 'Системная' },
-              ]}
-            />
-            <p className={styles.helperText}>
-              Выбранная тема применяется сразу ко всем экранам.
-            </p>
           </div>
         )}
 
