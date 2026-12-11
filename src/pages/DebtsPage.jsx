@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { debtsApi } from '../api';
 import { AppShell } from '../components/AppShell';
 import { DebtCard } from '../components/DebtCard';
-import { Button, Icon, Modal, TabSwitch } from '../components/ui';
+import { Button, Icon, TabSwitch } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
 import { formatMoney, formatSummaryMeta } from '../utils/format';
 import styles from './ShellPages.module.css';
@@ -23,8 +23,6 @@ export function DebtsPage() {
   const [loading, setLoading] = useState(true);
   const [closedLoading, setClosedLoading] = useState(false);
   const [error, setError] = useState('');
-  const [selectedDebt, setSelectedDebt] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -157,10 +155,7 @@ export function DebtsPage() {
             <DebtCard
               key={debt.id}
               debt={debt}
-              onClick={(item) => {
-                setSelectedDebt(item);
-                setModalOpen(true);
-              }}
+              onClick={(item) => navigate(`/debts/${item.id}`)}
             />
           ))}
 
@@ -195,10 +190,7 @@ export function DebtsPage() {
                     <DebtCard
                       key={debt.id}
                       debt={debt}
-                      onClick={(item) => {
-                        setSelectedDebt(item);
-                        setModalOpen(true);
-                      }}
+                      onClick={(item) => navigate(`/debts/${item.id}`)}
                     />
                   ))}
               </div>
@@ -206,17 +198,6 @@ export function DebtsPage() {
           </section>
         )}
       </div>
-
-      <Modal
-        open={modalOpen && Boolean(selectedDebt)}
-        title={selectedDebt?.counterparty_name || ''}
-        description="Детали долга, история и возвраты будут подключены в задаче ID=41."
-        onClose={() => setModalOpen(false)}
-      >
-        <Button type="button" variant="primary" onClick={() => setModalOpen(false)}>
-          Понятно
-        </Button>
-      </Modal>
     </AppShell>
   );
 }

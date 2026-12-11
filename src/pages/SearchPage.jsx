@@ -77,7 +77,6 @@ export function SearchPage() {
 
   const [previewTotal, setPreviewTotal] = useState(0);
   const [pickerModal, setPickerModal] = useState(null);
-  const [selectedDebt, setSelectedDebt] = useState(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -230,7 +229,7 @@ export function SearchPage() {
               <DebtCard
                 key={debt.id}
                 debt={debt}
-                onClick={(item) => setSelectedDebt(item)}
+                onClick={(item) => navigate(`/debts/${item.id}`)}
               />
             ))}
         </div>
@@ -351,17 +350,6 @@ export function SearchPage() {
             );
           })}
         </div>
-      </Modal>
-
-      <Modal
-        open={Boolean(selectedDebt)}
-        title={selectedDebt?.counterparty_name || ''}
-        description="Детали долга, история и возвраты будут подключены в задаче ID=41."
-        onClose={() => setSelectedDebt(null)}
-      >
-        <Button type="button" variant="primary" onClick={() => setSelectedDebt(null)}>
-          Понятно
-        </Button>
       </Modal>
     </AppShell>
   );
