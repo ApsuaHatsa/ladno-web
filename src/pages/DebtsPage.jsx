@@ -91,7 +91,7 @@ export function DebtsPage() {
   );
 
   return (
-    <AppShell unreadCount={2} headerAction={searchBtn}>
+    <AppShell headerAction={searchBtn}>
       <div className={styles.stack}>
         <section className={styles.hero} aria-label="Сводка">
           <div>

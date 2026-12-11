@@ -34,7 +34,6 @@ export function NewDebtPage() {
 
   return (
     <AppShell
-      unreadCount={2}
       headerTitle="Новый долг"
       onBack={() => navigate(`/debts?direction=${initialDirection}`)}
     >

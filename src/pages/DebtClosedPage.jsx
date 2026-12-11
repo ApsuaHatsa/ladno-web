@@ -51,7 +51,7 @@ export function DebtClosedPage({ debtId }) {
   const metaParts = [debt?.comment, formatFullRuDate(closedDate)].filter(Boolean);
 
   return (
-    <AppShell unreadCount={2} headerTitle="Всё в ладу">
+    <AppShell headerTitle="Всё в ладу">
       <div className={styles.page}>
         <div className={styles.desktopHeader}>
           <h1 className={styles.pageTitle}>Всё в ладу</h1>

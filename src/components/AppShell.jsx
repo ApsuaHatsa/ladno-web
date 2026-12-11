@@ -1,3 +1,4 @@
+import { useNotifications } from '../context/NotificationsContext';
 import { useRouter } from '../context/RouterContext';
 import { Logo } from './Logo';
 import { BottomNav, Icon } from './ui';
@@ -5,12 +6,14 @@ import styles from './AppShell.module.css';
 
 export function AppShell({
   children,
-  unreadCount = 0,
+  unreadCount,
   headerAction = null,
   headerTitle = '',
   onBack = null,
 }) {
   const { pathname, navigate } = useRouter();
+  const { unreadCount: liveUnreadCount } = useNotifications();
+  const effectiveUnreadCount = unreadCount ?? liveUnreadCount;
 
   const navItems = [
     { id: 'debts', path: '/debts', label: 'Долги', icon: 'wallet', badge: 0 },
@@ -19,7 +22,7 @@ export function AppShell({
       path: '/notifications',
       label: 'События',
       icon: 'bell',
-      badge: unreadCount,
+      badge: effectiveUnreadCount,
     },
     { id: 'settings', path: '/settings', label: 'Настройки', icon: 'settings', badge: 0 },
   ];

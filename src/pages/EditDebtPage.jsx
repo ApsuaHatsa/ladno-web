@@ -65,7 +65,6 @@ export function EditDebtPage({ debtId }) {
 
   return (
     <AppShell
-      unreadCount={2}
       headerTitle="Редактирование долга"
       onBack={goBackToDetail}
     >

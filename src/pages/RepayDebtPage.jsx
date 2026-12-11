@@ -136,7 +136,7 @@ export function RepayDebtPage({ debtId }) {
   }
 
   return (
-    <AppShell unreadCount={2} headerTitle="Возврат долга" onBack={goBackToDetail}>
+    <AppShell headerTitle="Возврат долга" onBack={goBackToDetail}>
       <div className={styles.page}>
         <div className={styles.desktopHeader}>
           <button

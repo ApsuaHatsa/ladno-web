@@ -773,9 +773,13 @@ function handleNotificationsRoute(method, path, body, query, state, userId) {
       return { unread_count: 0, items: [] };
     }
 
-    let items = (state.notifications || []).filter((n) => n.user_id === userId);
+    let items = (state.notifications || [])
+      .filter((n) => n.user_id === userId)
+      .slice()
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     const unreadCount = items.filter((n) => !n.is_read).length;
-    if (query.unread_only) {
+    const onlyUnread = query.unread_only === true || query.unread_only === 'true';
+    if (onlyUnread) {
       items = items.filter((n) => !n.is_read);
     }
     const offset = Math.max(0, Number(query.offset || 0));

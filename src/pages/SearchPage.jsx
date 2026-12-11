@@ -165,7 +165,6 @@ export function SearchPage() {
 
   return (
     <AppShell
-      unreadCount={2}
       headerTitle="Поиск и фильтры"
       onBack={handleBack}
     >

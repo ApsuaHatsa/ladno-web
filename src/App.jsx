@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { NotificationsProvider } from './context/NotificationsContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { DebtClosedPage } from './pages/DebtClosedPage';
@@ -72,9 +73,11 @@ export function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <RouterProvider>
-          <AppRoutes />
-        </RouterProvider>
+        <NotificationsProvider>
+          <RouterProvider>
+            <AppRoutes />
+          </RouterProvider>
+        </NotificationsProvider>
       </AuthProvider>
     </ThemeProvider>
   );

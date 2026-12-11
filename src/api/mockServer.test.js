@@ -75,7 +75,7 @@ describe('ladno-web mock API layer', () => {
     assert.equal(closedList.total, 1);
 
     const notifs = await notificationsApi.getList();
-    assert.equal(notifs.unread_count, 1);
+    assert.equal(notifs.unread_count, 2);
     const readRes = await notificationsApi.markRead({ mark_all: true });
     assert.equal(readRes.unread_count, 0);
 
@@ -327,5 +327,34 @@ describe('ladno-web mock API layer', () => {
       password: 'NewPassword99',
     });
     assert.equal(loginRes.user.email, 'alex@example.com');
+  });
+
+  it('lists all and unread notifications and marks selected or all as read', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(session);
+
+    const allRes = await notificationsApi.getList({ unread_only: false });
+    assert.equal(allRes.unread_count, 2);
+    assert.equal(allRes.items.length, 3);
+
+    const unreadRes = await notificationsApi.getList({ unread_only: true });
+    assert.equal(unreadRes.items.length, 2);
+
+    const oneRead = await notificationsApi.markRead({
+      mark_all: false,
+      notification_ids: [101],
+    });
+    assert.equal(oneRead.updated_count, 1);
+    assert.equal(oneRead.unread_count, 1);
+
+    const allRead = await notificationsApi.markRead({ mark_all: true });
+    assert.equal(allRead.updated_count, 1);
+    assert.equal(allRead.unread_count, 0);
+
+    const afterRead = await notificationsApi.getList({ unread_only: true });
+    assert.equal(afterRead.items.length, 0);
   });
 });
