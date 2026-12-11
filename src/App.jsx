@@ -11,6 +11,7 @@ import { NewDebtPage } from './pages/NewDebtPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { PasswordResetSentPage } from './pages/PasswordResetSentPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 
@@ -19,6 +20,7 @@ const GUEST_ROUTES = new Set([
   '/register',
   '/forgot-password',
   '/forgot-password/sent',
+  '/reset-password',
 ]);
 
 function AppRoutes() {
@@ -37,6 +39,7 @@ function AppRoutes() {
     if (pathname === '/register') return <RegisterPage />;
     if (pathname === '/forgot-password/sent') return <PasswordResetSentPage />;
     if (pathname === '/forgot-password') return <ForgotPasswordPage />;
+    if (pathname === '/reset-password') return <ResetPasswordPage />;
     return <LoginPage />;
   }
 
