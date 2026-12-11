@@ -143,7 +143,6 @@ export function DebtDetailPage({ debtId }) {
 
   return (
     <AppShell
-      unreadCount={2}
       headerTitle="Детали долга"
       onBack={handleBack}
       headerAction={editAction}

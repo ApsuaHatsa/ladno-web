@@ -20,7 +20,7 @@ export function SettingsPage() {
   }
 
   return (
-    <AppShell unreadCount={2} headerTitle="Настройки">
+    <AppShell headerTitle="Настройки">
       <div className={styles.stack}>
         <h1 className={`${styles.pageTitle} ${styles.desktopOnlyHeader}`}>
           Настройки
