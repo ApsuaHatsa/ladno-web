@@ -79,7 +79,7 @@ export function AppShell({
             })}
           </nav>
 
-          {headerAction}
+          <div className={styles.headerActionSlot}>{headerAction}</div>
         </div>
       </header>
 
