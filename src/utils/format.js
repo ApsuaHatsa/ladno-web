@@ -17,11 +17,16 @@ function parseIsoDateLocal(isoDate) {
   return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
 }
 
+export function formatDateDayMonth(isoDate) {
+  if (!isoDate) return '';
+  const dt = parseIsoDateLocal(String(isoDate).slice(0, 10));
+  if (!dt) return String(isoDate);
+  return dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+}
+
 export function formatDueDate(isoDate) {
   if (!isoDate) return 'Без срока';
-  const dt = parseIsoDateLocal(isoDate);
-  if (!dt) return String(isoDate);
-  return `До ${dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`;
+  return `До ${formatDateDayMonth(isoDate)}`;
 }
 
 export function getDaysUntilDue(isoDate, referenceDate = new Date()) {

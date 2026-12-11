@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  formatDateDayMonth,
   formatDueDate,
   formatFoundDebtsCount,
   formatMoney,
@@ -13,6 +14,7 @@ describe('debt formatting and status helpers', () => {
   it('formats rubles, due dates and summary counts cleanly', () => {
     assert.equal(formatMoney('3400.00'), '3\u00a0400 ₽');
     assert.equal(formatMoney('500.25'), '500,25 ₽');
+    assert.equal(formatDateDayMonth('2026-11-12T10:00:00Z'), '12 ноября');
     assert.equal(formatDueDate(null), 'Без срока');
     assert.equal(formatDueDate('2026-11-28'), 'До 28 ноября');
     assert.equal(

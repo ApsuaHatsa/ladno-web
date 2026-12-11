@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { DebtDetailPage } from './pages/DebtDetailPage';
 import { DebtsPage } from './pages/DebtsPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
@@ -33,6 +34,10 @@ function AppRoutes() {
 
   if (pathname === '/debts/new') return <NewDebtPage />;
   if (pathname === '/debts/search') return <SearchPage />;
+  const debtDetailMatch = /^\/debts\/(\d+)$/.exec(pathname);
+  if (debtDetailMatch) {
+    return <DebtDetailPage debtId={Number(debtDetailMatch[1])} />;
+  }
   if (pathname === '/notifications') return <NotificationsPage />;
   if (pathname === '/settings') return <SettingsPage />;
   return <DebtsPage />;
