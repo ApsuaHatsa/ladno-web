@@ -151,6 +151,10 @@
     min-height: 44px;
   }
 
+  .mobileOnlyAction {
+    display: none;
+  }
+
   .main {
     padding: 24px 24px 40px;
   }

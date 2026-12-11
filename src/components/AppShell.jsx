@@ -79,7 +79,13 @@ export function AppShell({
             })}
           </nav>
 
-          <div className={styles.headerActionSlot}>{headerAction}</div>
+          <div className={styles.headerActionSlot}>
+            {headerAction && (
+              <div className={headerTitle ? styles.mobileOnlyAction : undefined}>
+                {headerAction}
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
