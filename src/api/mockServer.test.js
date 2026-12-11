@@ -357,4 +357,23 @@ describe('ladno-web mock API layer', () => {
     const afterRead = await notificationsApi.getList({ unread_only: true });
     assert.equal(afterRead.items.length, 0);
   });
+
+  it('reads user settings and revokes refresh token on logout', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(session);
+
+    const settings = await meApi.getSettings();
+    assert.equal(settings.theme, 'system');
+    assert.equal(settings.due_reminders_enabled, true);
+    assert.equal(settings.timezone, 'Europe/Moscow');
+
+    await authApi.logout(session.refresh_token);
+    await assert.rejects(
+      () => authApi.refresh(session.refresh_token),
+      (err) => err.status === 401 && err.code === 'invalid_refresh_token',
+    );
+  });
 });

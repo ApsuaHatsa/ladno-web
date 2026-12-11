@@ -5,6 +5,15 @@ const VALID_THEMES = new Set(['light', 'dark', 'system']);
 
 const ThemeContext = createContext(null);
 
+export function hasStoredThemePreference() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return VALID_THEMES.has(saved);
+  } catch {
+    return false;
+  }
+}
+
 function readInitialTheme() {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
