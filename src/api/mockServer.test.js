@@ -415,4 +415,30 @@ describe('ladno-web mock API layer', () => {
     });
     assert.equal(relogin.user.email, 'alex@example.com');
   });
+
+  it('persists selected theme via PATCH /me/settings across logout and relogin', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(session);
+
+    await assert.rejects(
+      () => meApi.updateSettings({ theme: 'invalid' }),
+      (err) => err.status === 422 && err.code === 'validation_error',
+    );
+
+    const updated = await meApi.updateSettings({ theme: 'dark' });
+    assert.equal(updated.theme, 'dark');
+
+    await authApi.logout(session.refresh_token);
+    const secondSession = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(secondSession);
+
+    const reloaded = await meApi.getSettings();
+    assert.equal(reloaded.theme, 'dark');
+  });
 });

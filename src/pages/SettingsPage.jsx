@@ -4,7 +4,7 @@ import { AppShell } from '../components/AppShell';
 import { Icon, Modal } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
-import { hasStoredThemePreference, useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { buildSettingsSections } from '../utils/settings';
 import styles from './SettingsPage.module.css';
 
@@ -32,7 +32,7 @@ export function SettingsPage() {
       .then((res) => {
         if (controller.signal.aborted) return;
         setSettings(res);
-        if (res?.theme && !hasStoredThemePreference()) {
+        if (res?.theme) {
           setTheme(res.theme);
         }
       })
