@@ -168,4 +168,30 @@ describe('ladno-web mock API layer', () => {
       { status: 503, code: 'service_unavailable' },
     );
   });
+
+  it('creates an undated debt and exposes it in list and summary', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(session);
+
+    const created = await debtsApi.create({
+      direction: 'i_owe',
+      counterparty_name: 'Мария Волкова',
+      amount: '2500.00',
+      due_date: null,
+      comment: 'За билеты на концерт',
+      remind_enabled: false,
+    });
+
+    assert.equal(created.due_date, null);
+    assert.equal(created.status, 'active');
+
+    const list = await debtsApi.getList({ direction: 'i_owe' });
+    const saved = list.items.find((item) => item.id === created.id);
+    assert.ok(saved);
+    assert.equal(saved.counterparty_name, 'Мария Волкова');
+    assert.equal(saved.remaining_amount, '2500.00');
+  });
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { debtsApi } from '../api';
 import { AppShell } from '../components/AppShell';
 import { DebtForm } from '../components/DebtForm';
@@ -14,6 +14,10 @@ export function NewDebtPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   async function handleCreate(payload) {
     setSubmitting(true);
