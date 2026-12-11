@@ -89,6 +89,19 @@ export function RegisterPage() {
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <Input
+            name="name"
+            label="Ваше имя"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
+            placeholder="Александр"
+            autoComplete="name"
+            enterKeyHint="next"
+            error={nameError}
+            required
+          />
+
+          <Input
             name="email"
             label="Электронная почта"
             type="email"
@@ -105,19 +118,6 @@ export function RegisterPage() {
             autoCorrect="off"
             enterKeyHint="next"
             error={emailError}
-            required
-          />
-
-          <Input
-            name="name"
-            label="Ваше имя"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
-            placeholder="Александр"
-            autoComplete="name"
-            enterKeyHint="next"
-            error={nameError}
             required
           />
 

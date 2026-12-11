@@ -202,6 +202,57 @@ export function SearchPage() {
           }
         />
 
+        <section className={styles.filtersSection} aria-label="Фильтры">
+          <h2 className={styles.sectionTitle}>Фильтры</h2>
+
+          <TabSwitch
+            ariaLabel="Состояние долгов"
+            value={draftFilters.state}
+            onChange={handleDraftStateChange}
+            options={[
+              { value: 'active', label: 'Активные' },
+              { value: 'closed', label: 'Закрытые' },
+            ]}
+          />
+
+          <button
+            type="button"
+            className={styles.filterItem}
+            disabled={draftFilters.state === 'closed'}
+            onClick={() => setPickerModal('status')}
+          >
+            <span>
+              <span className={styles.filterTitle}>Статус</span>
+              <span className={styles.filterValue}>{statusValueLabel}</span>
+            </span>
+            <Icon name="chevron-right" size={24} className={styles.chevron} />
+          </button>
+
+          <button
+            type="button"
+            className={styles.filterItem}
+            onClick={() => setPickerModal('sort')}
+          >
+            <span>
+              <span className={styles.filterTitle}>Сортировка</span>
+              <span className={styles.filterValue}>{sortValueLabel}</span>
+            </span>
+            <Icon name="chevron-right" size={24} className={styles.chevron} />
+          </button>
+
+          <Button type="button" variant="primary" onClick={handleApplyFilters}>
+            Показать {pluralizeRu(previewTotal, 'долг', 'долга', 'долгов')}
+          </Button>
+
+          <button
+            type="button"
+            className={styles.resetLink}
+            onClick={handleResetFilters}
+          >
+            Сбросить фильтры
+          </button>
+        </section>
+
         <div className={styles.countText} aria-live="polite">
           {loading ? 'Поиск...' : formatFoundDebtsCount(total)}
         </div>
@@ -232,57 +283,6 @@ export function SearchPage() {
               />
             ))}
         </div>
-
-        <section className={styles.filtersSection} aria-label="Фильтры">
-          <h2 className={styles.sectionTitle}>Фильтры</h2>
-
-          <TabSwitch
-            ariaLabel="Состояние долгов"
-            value={draftFilters.state}
-            onChange={handleDraftStateChange}
-            options={[
-              { value: 'active', label: 'Активные' },
-              { value: 'closed', label: 'Закрытые' },
-            ]}
-          />
-
-          <button
-            type="button"
-            className={styles.filterItem}
-            disabled={draftFilters.state === 'closed'}
-            onClick={() => setPickerModal('status')}
-          >
-            <span>
-              <span className={styles.filterTitle}>Статус</span>
-              <span className={styles.filterValue}>{statusValueLabel}</span>
-            </span>
-            <Icon name="chevron-right" size={20} className={styles.chevron} />
-          </button>
-
-          <button
-            type="button"
-            className={styles.filterItem}
-            onClick={() => setPickerModal('sort')}
-          >
-            <span>
-              <span className={styles.filterTitle}>Сортировка</span>
-              <span className={styles.filterValue}>{sortValueLabel}</span>
-            </span>
-            <Icon name="chevron-right" size={20} className={styles.chevron} />
-          </button>
-
-          <Button type="button" variant="primary" onClick={handleApplyFilters}>
-            Показать {pluralizeRu(previewTotal, 'долг', 'долга', 'долгов')}
-          </Button>
-
-          <button
-            type="button"
-            className={styles.resetLink}
-            onClick={handleResetFilters}
-          >
-            Сбросить фильтры
-          </button>
-        </section>
       </div>
 
       <Modal

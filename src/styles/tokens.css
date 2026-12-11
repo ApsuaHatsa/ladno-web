@@ -9,6 +9,7 @@
   --muted-light: #597080;
   --hero-light: #142f43;
   --hero-border-light: transparent;
+  --card-border-light: transparent;
   --hero-add-icon-light: #142e40;
   --primary-light: #29a9e0;
   --primary-hover-light: #0879a8;
@@ -27,6 +28,7 @@
   --muted-dark: #a6bac9;
   --hero-dark: #172532;
   --hero-border-dark: #2b4151;
+  --card-border-dark: #2b4151;
   --hero-add-icon-dark: #ffffff;
   --primary-dark: #41b7e8;
   --primary-hover-dark: #68d0f5;
@@ -45,6 +47,7 @@
   --muted: var(--muted-light);
   --hero-bg: var(--hero-light);
   --hero-border: var(--hero-border-light);
+  --card-border: var(--card-border-light);
   --hero-add-icon: var(--hero-add-icon-light);
   --hero-text: #ffffff;
   --primary: var(--primary-light);
@@ -74,6 +77,7 @@
     --muted: var(--muted-dark);
     --hero-bg: var(--hero-dark);
     --hero-border: var(--hero-border-dark);
+    --card-border: var(--card-border-dark);
     --hero-add-icon: var(--hero-add-icon-dark);
     --primary: var(--primary-dark);
     --primary-hover: var(--primary-hover-dark);
@@ -101,6 +105,7 @@
   --muted: var(--muted-dark);
   --hero-bg: var(--hero-dark);
   --hero-border: var(--hero-border-dark);
+  --card-border: var(--card-border-dark);
   --hero-add-icon: var(--hero-add-icon-dark);
   --primary: var(--primary-dark);
   --primary-hover: var(--primary-hover-dark);
@@ -123,6 +128,7 @@
     --muted: light-dark(var(--muted-light), var(--muted-dark));
     --hero-bg: light-dark(var(--hero-light), var(--hero-dark));
     --hero-border: light-dark(var(--hero-border-light), var(--hero-border-dark));
+    --card-border: light-dark(var(--card-border-light), var(--card-border-dark));
     --hero-add-icon: light-dark(var(--hero-add-icon-light), var(--hero-add-icon-dark));
     --primary: light-dark(var(--primary-light), var(--primary-dark));
     --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));

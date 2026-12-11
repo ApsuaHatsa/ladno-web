@@ -112,7 +112,7 @@ export function AppearancePage() {
                   </span>
                   <span className={styles.optionSub}>{option.description}</span>
                 </span>
-                <Icon name="chevron-right" size={20} className={styles.chevron} />
+                <Icon name="chevron-right" size={24} className={styles.chevron} />
               </button>
             );
           })}

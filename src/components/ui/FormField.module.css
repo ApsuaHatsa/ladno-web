@@ -159,11 +159,20 @@
   min-height: 96px;
 }
 
+.textareaBoxCompact {
+  align-items: stretch;
+  min-height: 50px;
+}
+
 .textareaControl {
   resize: none;
   min-height: 94px;
   max-height: 180px;
   line-height: 1.45;
+}
+
+.textareaControlCompact {
+  min-height: 48px;
 }
 
 .selectControl {

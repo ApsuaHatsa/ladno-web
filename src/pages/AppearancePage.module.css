@@ -60,7 +60,7 @@
   min-height: 64px;
   padding: 10px 16px;
   border-radius: 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   background-color: var(--surface);
   color: var(--text);
   display: flex;

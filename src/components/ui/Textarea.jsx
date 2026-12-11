@@ -33,6 +33,8 @@ export function Textarea({
       ? `${String(value).length} / ${maxLength}`
       : undefined;
 
+  const isCompact = rows <= 2;
+
   return (
     <FormField
       fieldId={fieldId}
@@ -51,7 +53,7 @@ export function Textarea({
           error,
           disabled,
           readOnly,
-          extraClass: styles.textareaBox,
+          extraClass: isCompact ? styles.textareaBoxCompact : styles.textareaBox,
         })}
       >
         <textarea
@@ -69,7 +71,9 @@ export function Textarea({
           readOnly={readOnly}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={describedBy}
-          className={`${styles.nativeControl} ${styles.textareaControl}`}
+          className={`${styles.nativeControl} ${styles.textareaControl} ${
+            isCompact ? styles.textareaControlCompact : ''
+          }`.trim()}
         />
       </div>
     </FormField>

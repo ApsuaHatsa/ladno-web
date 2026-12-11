@@ -2,7 +2,7 @@
   width: 100%;
   min-height: 126px;
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   padding: 16px;
   box-shadow: none;
