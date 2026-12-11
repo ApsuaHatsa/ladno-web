@@ -17,6 +17,7 @@ import { RepayDebtPage } from './pages/RepayDebtPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SettingsSectionPage } from './pages/SettingsSectionPage';
 
 const GUEST_ROUTES = new Set([
   '/login',
@@ -65,7 +66,18 @@ function AppRoutes() {
     return <DebtDetailPage debtId={Number(debtDetailMatch[1])} />;
   }
   if (pathname === '/notifications') return <NotificationsPage />;
-  if (pathname === '/settings') return <SettingsPage />;
+  if (pathname === '/settings/profile') return <SettingsSectionPage section="profile" />;
+  if (pathname === '/settings/password') return <SettingsSectionPage section="password" />;
+  if (pathname === '/settings/notifications') {
+    return <SettingsSectionPage section="notifications" />;
+  }
+  if (pathname === '/settings/appearance') {
+    return <SettingsSectionPage section="appearance" />;
+  }
+  if (pathname === '/settings/data') return <SettingsSectionPage section="data" />;
+  if (pathname === '/settings' || pathname.startsWith('/settings/')) {
+    return <SettingsPage />;
+  }
   return <DebtsPage />;
 }
 

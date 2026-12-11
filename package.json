@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/api/mockServer.test.js src/utils/format.test.js src/utils/debtForm.test.js src/utils/repayment.test.js src/utils/notifications.test.js"
+    "test": "node --test src/api/mockServer.test.js src/utils/format.test.js src/utils/debtForm.test.js src/utils/repayment.test.js src/utils/notifications.test.js src/utils/settings.test.js"
   },
   "dependencies": {
     "react": "^19.0.0",
