@@ -131,31 +131,6 @@ export function DebtsPage() {
           ]}
         />
 
-        <div className={styles.toolbar}>
-          <button
-            type="button"
-            className={styles.toolBtn}
-            onClick={() => {
-              setSelectedDebt(null);
-              setModalOpen(true);
-            }}
-          >
-            <Icon name="filter" size={16} />
-            <span>Фильтры</span>
-          </button>
-          <button
-            type="button"
-            className={styles.toolBtn}
-            onClick={() => {
-              setSelectedDebt(null);
-              setModalOpen(true);
-            }}
-          >
-            <Icon name="sort" size={16} />
-            <span>Сортировка</span>
-          </button>
-        </div>
-
         {loading && <div className={styles.card}>Загрузка списка...</div>}
 
         {error && !loading && (
@@ -194,24 +169,17 @@ export function DebtsPage() {
 
         {summary && (
           <section className={styles.accordion} aria-label="Закрытые долги">
-            <button
-              type="button"
-              className={styles.accordionTrigger}
-              aria-expanded={closedOpen}
-              onClick={() => setClosedOpen((prev) => !prev)}
-            >
-              <span className={styles.accordionLabel}>
-                <span>Закрытые долги</span>
-                <span className={styles.countBadge}>{summary.closed_count}</span>
-              </span>
-              <Icon
-                name="chevron-right"
-                size={18}
-                className={`${styles.accordionChevron} ${
-                  closedOpen ? styles.accordionChevronOpen : ''
-                }`.trim()}
-              />
-            </button>
+            <div className={styles.accordionRow}>
+              <span>Закрытые долги · {summary.closed_count}</span>
+              <button
+                type="button"
+                className={styles.accordionToggle}
+                aria-expanded={closedOpen}
+                onClick={() => setClosedOpen((prev) => !prev)}
+              >
+                {closedOpen ? 'Скрыть' : 'Показать'}
+              </button>
+            </div>
 
             {closedOpen && (
               <div className={styles.accordionBody}>
