@@ -16,6 +16,7 @@
   --danger-light: #b92f4f;
   --danger-bg-light: #fdebf0;
   --success-light: #147b63;
+  --success-bg-light: #e5f5ef;
   --info-light: #0879a8;
 
   --bg-dark: #0d1721;
@@ -33,6 +34,7 @@
   --danger-dark: #ff91a7;
   --danger-bg-dark: #402735;
   --success-dark: #6ad6b5;
+  --success-bg-dark: #13342c;
   --info-dark: #68d0f5;
 
   --bg: var(--bg-light);
@@ -51,6 +53,7 @@
   --danger: var(--danger-light);
   --danger-bg: var(--danger-bg-light);
   --success: var(--success-light);
+  --success-bg: var(--success-bg-light);
   --info: var(--info-light);
 
   --radius-sm: 12px;
@@ -78,6 +81,7 @@
     --danger: var(--danger-dark);
     --danger-bg: var(--danger-bg-dark);
     --success: var(--success-dark);
+    --success-bg: var(--success-bg-dark);
     --info: var(--info-dark);
     --shadow-card: none;
   }
@@ -104,6 +108,7 @@
   --danger: var(--danger-dark);
   --danger-bg: var(--danger-bg-dark);
   --success: var(--success-dark);
+  --success-bg: var(--success-bg-dark);
   --info: var(--info-dark);
   --shadow-card: none;
 }
@@ -125,6 +130,7 @@
     --danger: light-dark(var(--danger-light), var(--danger-dark));
     --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
     --success: light-dark(var(--success-light), var(--success-dark));
+    --success-bg: light-dark(var(--success-bg-light), var(--success-bg-dark));
     --info: light-dark(var(--info-light), var(--info-dark));
   }
 }
