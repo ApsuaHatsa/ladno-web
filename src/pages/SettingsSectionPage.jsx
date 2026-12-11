@@ -9,7 +9,6 @@ import styles from './SettingsPage.module.css';
 
 const SECTION_TITLES = {
   profile: 'Личные данные',
-  password: 'Изменить пароль',
   notifications: 'Уведомления',
   appearance: 'Оформление',
   data: 'Данные и резервная копия',
@@ -156,14 +155,6 @@ export function SettingsSectionPage({ section }) {
             ) : (
               <p className={styles.helperText}>Параметры уведомлений загружаются с сервера.</p>
             )}
-          </div>
-        )}
-
-        {section === 'password' && (
-          <div className={styles.sectionCard}>
-            <p className={styles.helperText}>
-              Форма смены пароля для авторизованного аккаунта появится в следующем обновлении.
-            </p>
           </div>
         )}
 

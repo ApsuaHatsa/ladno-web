@@ -376,4 +376,43 @@ describe('ladno-web mock API layer', () => {
       (err) => err.status === 401 && err.code === 'invalid_refresh_token',
     );
   });
+
+  it('validates current password, updates digest and revokes refresh on password change', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(session);
+
+    await assert.rejects(
+      () =>
+        authApi.changePassword({
+          current_password: 'WrongPassword1',
+          new_password: 'NewPassword77',
+        }),
+      (err) => err.status === 400 && err.code === 'invalid_current_password',
+    );
+
+    const changed = await authApi.changePassword({
+      current_password: 'Password123',
+      new_password: 'NewPassword77',
+    });
+    assert.equal(changed.message, 'Пароль изменен');
+
+    await assert.rejects(
+      () => authApi.refresh(session.refresh_token),
+      (err) => err.status === 401 && err.code === 'invalid_refresh_token',
+    );
+
+    await assert.rejects(
+      () => authApi.login({ email: 'alex@example.com', password: 'Password123' }),
+      (err) => err.status === 401 && err.code === 'invalid_credentials',
+    );
+
+    const relogin = await authApi.login({
+      email: 'alex@example.com',
+      password: 'NewPassword77',
+    });
+    assert.equal(relogin.user.email, 'alex@example.com');
+  });
 });
