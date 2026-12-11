@@ -13,6 +13,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NewDebtPage } from './pages/NewDebtPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { NotificationSettingsPage } from './pages/NotificationSettingsPage';
 import { PasswordResetSentPage } from './pages/PasswordResetSentPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { RepayDebtPage } from './pages/RepayDebtPage';
@@ -87,7 +88,7 @@ function AppRoutes() {
   if (pathname === '/settings/profile') return <SettingsSectionPage section="profile" />;
   if (pathname === '/settings/password') return <ChangePasswordPage />;
   if (pathname === '/settings/notifications') {
-    return <SettingsSectionPage section="notifications" />;
+    return <NotificationSettingsPage />;
   }
   if (pathname === '/settings/appearance') {
     return <AppearancePage />;

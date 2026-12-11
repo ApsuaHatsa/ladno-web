@@ -8,7 +8,6 @@ import styles from './SettingsPage.module.css';
 
 const SECTION_TITLES = {
   profile: 'Личные данные',
-  notifications: 'Уведомления',
   data: 'Данные и резервная копия',
 };
 
@@ -17,10 +16,7 @@ export function SettingsSectionPage({ section }) {
   const { navigate } = useRouter();
 
   const [profile, setProfile] = useState(user);
-  const [settings, setSettings] = useState(null);
-  const [loading, setLoading] = useState(
-    section === 'profile' || section === 'notifications',
-  );
+  const [loading, setLoading] = useState(section === 'profile');
   const [error, setError] = useState('');
 
   const title = SECTION_TITLES[section] || 'Настройки';
@@ -31,7 +27,7 @@ export function SettingsSectionPage({ section }) {
   }, [section]);
 
   useEffect(() => {
-    if (section !== 'profile' && section !== 'notifications') {
+    if (section !== 'profile') {
       setLoading(false);
       setError('');
       return undefined;
@@ -41,16 +37,10 @@ export function SettingsSectionPage({ section }) {
     setLoading(true);
     setError('');
 
-    const request =
-      section === 'profile'
-        ? meApi.getProfile({ signal: controller.signal })
-        : meApi.getSettings({ signal: controller.signal });
-
-    request
+    meApi
+      .getProfile({ signal: controller.signal })
       .then((res) => {
-        if (controller.signal.aborted) return;
-        if (section === 'profile') setProfile(res);
-        else setSettings(res);
+        if (!controller.signal.aborted) setProfile(res);
       })
       .catch((err) => {
         if (err?.name !== 'AbortError') {
@@ -99,40 +89,6 @@ export function SettingsSectionPage({ section }) {
                 {loading && !profile?.email ? 'Загрузка...' : profile?.email || 'Не указана'}
               </span>
             </div>
-          </div>
-        )}
-
-        {section === 'notifications' && (
-          <div className={styles.sectionCard}>
-            {loading ? (
-              <p className={styles.helperText}>Загружаем настройки уведомлений...</p>
-            ) : settings ? (
-              <>
-                <div className={styles.summaryRow}>
-                  <span className={styles.summaryKey}>Напоминания о сроках</span>
-                  <span className={styles.summaryVal}>
-                    {settings.due_reminders_enabled ? 'Включены' : 'Выключены'}
-                  </span>
-                </div>
-                <div className={styles.summaryRow}>
-                  <span className={styles.summaryKey}>Время отправки</span>
-                  <span className={styles.summaryVal}>{settings.remind_time || '09:00'}</span>
-                </div>
-                <div className={styles.summaryRow}>
-                  <span className={styles.summaryKey}>Тихие часы</span>
-                  <span className={styles.summaryVal}>
-                    {settings.quiet_hours_enabled
-                      ? `${settings.quiet_hours_start} - ${settings.quiet_hours_end}`
-                      : 'Выключены'}
-                  </span>
-                </div>
-                <p className={styles.helperText}>
-                  Управление переключателями уведомлений появится в следующем обновлении.
-                </p>
-              </>
-            ) : (
-              <p className={styles.helperText}>Параметры уведомлений загружаются с сервера.</p>
-            )}
           </div>
         )}
 
