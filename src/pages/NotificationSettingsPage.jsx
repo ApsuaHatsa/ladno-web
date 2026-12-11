@@ -260,7 +260,7 @@ export function NotificationSettingsPage() {
                   </span>
                   <Icon
                     name="chevron-right"
-                    size={20}
+                    size={24}
                     className={`${styles.chevron} ${
                       openEditor === 'schedule' ? styles.chevronOpen : ''
                     }`.trim()}
@@ -347,7 +347,7 @@ export function NotificationSettingsPage() {
                   </span>
                   <Icon
                     name="chevron-right"
-                    size={20}
+                    size={24}
                     className={`${styles.chevron} ${
                       openEditor === 'quiet' ? styles.chevronOpen : ''
                     }`.trim()}

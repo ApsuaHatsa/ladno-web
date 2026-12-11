@@ -117,7 +117,7 @@ export function DebtForm({
         value={comment}
         onChange={(e) => updateField('comment', e.target.value)}
         placeholder="За билеты на концерт"
-        rows={3}
+        rows={1}
         maxLength={240}
         showCount
       />

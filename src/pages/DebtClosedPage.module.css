@@ -82,7 +82,7 @@
 
 .historyRow {
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   color: var(--text);
   border-radius: 14px;
   min-height: 64px;

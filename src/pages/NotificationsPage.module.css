@@ -35,7 +35,7 @@
 .itemCard {
   width: 100%;
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: 18px;
   padding: 16px;
   display: flex;
@@ -116,7 +116,7 @@
 
 .stateCard {
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   padding: 20px 16px;
   display: flex;
@@ -126,7 +126,7 @@
 
 .emptyBox {
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   padding: 28px 20px;
   text-align: center;

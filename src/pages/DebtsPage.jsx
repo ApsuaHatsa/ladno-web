@@ -4,7 +4,7 @@ import { AppShell } from '../components/AppShell';
 import { DebtCard } from '../components/DebtCard';
 import { Button, Icon, TabSwitch } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
-import { formatMoney, formatSummaryMeta } from '../utils/format';
+import { formatDateDayMonth, formatMoney, formatSummaryMeta } from '../utils/format';
 import styles from './ShellPages.module.css';
 
 function readDirection(search) {
@@ -19,6 +19,7 @@ export function DebtsPage() {
   const [summary, setSummary] = useState(null);
   const [items, setItems] = useState([]);
   const [closedItems, setClosedItems] = useState([]);
+  const [latestClosed, setLatestClosed] = useState(null);
   const [closedOpen, setClosedOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [closedLoading, setClosedLoading] = useState(false);
@@ -30,6 +31,7 @@ export function DebtsPage() {
     setError('');
     setClosedOpen(false);
     setClosedItems([]);
+    setLatestClosed(null);
 
     Promise.all([
       debtsApi.getSummary(direction, { signal: controller.signal }),
@@ -37,7 +39,22 @@ export function DebtsPage() {
     ])
       .then(([sumRes, listRes]) => {
         setSummary(sumRes);
-        setItems(listRes.items || []);
+        const activeItems = listRes.items || [];
+        setItems(activeItems);
+
+        if (activeItems.length === 0 && (sumRes?.closed_count || 0) > 0) {
+          debtsApi
+            .getList(
+              { direction, state: 'closed', limit: 1 },
+              { signal: controller.signal },
+            )
+            .then((closedRes) => {
+              if (!controller.signal.aborted) {
+                setLatestClosed(closedRes.items?.[0] || null);
+              }
+            })
+            .catch(() => {});
+        }
       })
       .catch((err) => {
         if (err?.name !== 'AbortError') {
@@ -90,31 +107,35 @@ export function DebtsPage() {
     </button>
   );
 
+  const isEmptyState = !loading && !error && items.length === 0 && !closedOpen;
+
   return (
     <AppShell headerAction={searchBtn}>
       <div className={styles.stack}>
-        <section className={styles.hero} aria-label="Сводка">
-          <div>
-            <div className={styles.heroLabel}>
-              {direction === 'i_owe' ? 'Всего я должен' : 'Всего мне должны'}
+        {!isEmptyState && (
+          <section className={styles.hero} aria-label="Сводка">
+            <div>
+              <div className={styles.heroLabel}>
+                {direction === 'i_owe' ? 'Всего я должен' : 'Всего мне должны'}
+              </div>
+              <div className={styles.heroAmount}>
+                {summary ? formatMoney(summary.total_remaining) : '...'}
+              </div>
+              <div className={styles.heroMeta}>
+                {summary ? formatSummaryMeta(summary) : 'Загрузка...'}
+              </div>
             </div>
-            <div className={styles.heroAmount}>
-              {summary ? formatMoney(summary.total_remaining) : '...'}
-            </div>
-            <div className={styles.heroMeta}>
-              {summary ? formatSummaryMeta(summary) : 'Загрузка...'}
-            </div>
-          </div>
 
-          <button
-            type="button"
-            className={styles.addBtn}
-            aria-label="Добавить долг"
-            onClick={openNewDebt}
-          >
-            <Icon name="plus" size={24} />
-          </button>
-        </section>
+            <button
+              type="button"
+              className={styles.addBtn}
+              aria-label="Добавить долг"
+              onClick={openNewDebt}
+            >
+              <Icon name="plus" size={24} />
+            </button>
+          </section>
+        )}
 
         <TabSwitch
           ariaLabel="Направление долгов"
@@ -134,19 +155,53 @@ export function DebtsPage() {
           </div>
         )}
 
-        {!loading && !error && items.length === 0 && (
-          <div className={styles.emptyBox}>
-            <div className={styles.emptyIcon} aria-hidden="true">
-              <Icon name="wallet" size={26} />
+        {isEmptyState && (
+          <>
+            <div className={styles.emptyBox}>
+              <Icon name="check" size={48} className={styles.emptyCheck} />
+              <h2 className={styles.emptyTitle}>
+                {direction === 'i_owe' ? 'Никому не должны' : 'Вам никто не должен'}
+              </h2>
+              <p className={styles.emptySub}>Приятное чувство, правда?</p>
             </div>
-            <h2 className={styles.emptyTitle}>Долгов пока нет</h2>
-            <p className={styles.muted}>
-              Приятное чувство. Когда появится запись, она отобразится здесь.
+
+            <h3 className={styles.emptyInviteTitle}>Новая договорённость?</h3>
+            <p className={styles.emptyInviteText}>
+              Добавьте долг, укажите сумму и дату. Ладно напомнит о возврате вовремя.
             </p>
+
             <Button type="button" variant="primary" onClick={openNewDebt}>
               Добавить первый долг
             </Button>
-          </div>
+
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setClosedOpen(true)}
+            >
+              Посмотреть закрытые
+            </Button>
+
+            {latestClosed && (
+              <button
+                type="button"
+                className={styles.settingItem}
+                onClick={() => navigate(`/debts/${latestClosed.id}`)}
+              >
+                <span>
+                  <span className={styles.settingTitle}>Последний долг закрыт</span>
+                  <span className={styles.settingSub}>
+                    {latestClosed.counterparty_name} ·{' '}
+                    {formatMoney(latestClosed.initial_amount)} ·{' '}
+                    {formatDateDayMonth(
+                      latestClosed.closed_at || latestClosed.updated_at,
+                    )}
+                  </span>
+                </span>
+                <Icon name="chevron-right" size={24} />
+              </button>
+            )}
+          </>
         )}
 
         {!loading &&
@@ -159,7 +214,7 @@ export function DebtsPage() {
             />
           ))}
 
-        {summary && (
+        {summary && (!isEmptyState || closedOpen) && (
           <section className={styles.accordion} aria-label="Закрытые долги">
             <div className={styles.accordionRow}>
               <span>Закрытые долги · {summary.closed_count}</span>

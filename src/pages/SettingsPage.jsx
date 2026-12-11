@@ -92,7 +92,7 @@ export function SettingsPage() {
               <span className={styles.menuTitle}>{section.title}</span>
               <span className={styles.menuSubtitle}>{section.subtitle}</span>
             </span>
-            <Icon name="chevron-right" size={20} className={styles.chevron} />
+            <Icon name="chevron-right" size={24} className={styles.chevron} />
           </button>
         ))}
 

@@ -65,7 +65,7 @@
 
 .toggleCard {
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: 20px;
   min-height: 76px;
   padding: 14px 16px;
@@ -88,7 +88,7 @@
   min-height: 64px;
   padding: 10px 16px;
   border-radius: 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   background-color: var(--surface);
   color: var(--text);
   display: flex;
@@ -142,7 +142,7 @@
 
 .editorCard {
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -167,7 +167,7 @@
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   background-color: var(--subtle);
   color: var(--text);
   font-size: 13px;
@@ -201,7 +201,7 @@
 
 .noticeCard {
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 12px 16px;
   display: flex;
