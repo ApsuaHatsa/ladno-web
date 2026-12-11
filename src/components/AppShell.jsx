@@ -25,7 +25,7 @@ export function AppShell({ children, unreadCount = 0, headerAction = null }) {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Logo compact />
+          <Logo />
 
           <nav className={styles.desktopNav} aria-label="Основная навигация">
             {navItems.map((tab) => {

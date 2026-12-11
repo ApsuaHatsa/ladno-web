@@ -16,7 +16,7 @@
   color: var(--hero-text);
   border-radius: var(--radius-lg);
   min-height: 104px;
-  padding: 16px 20px;
+  padding: 13px 18px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -24,20 +24,20 @@
 }
 
 .heroLabel {
-  font-size: 0.8125rem;
+  font-size: 13px;
   line-height: 1.3;
 }
 
 .heroAmount {
-  font-size: 2rem;
-  line-height: 1.15;
+  font-size: 34px;
+  line-height: 1.3;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  margin: 2px 0;
+  margin: 0;
 }
 
 .heroMeta {
-  font-size: 0.8125rem;
+  font-size: 12px;
   line-height: 1.3;
 }
 
@@ -163,7 +163,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.875rem;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 500;
   color: var(--info);
 }
 

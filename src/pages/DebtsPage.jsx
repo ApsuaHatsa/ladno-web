@@ -91,7 +91,7 @@ export function DebtsPage() {
         setModalOpen(true);
       }}
     >
-      <Icon name="search" size={20} />
+      <Icon name="search" size={24} />
     </button>
   );
 
@@ -117,7 +117,7 @@ export function DebtsPage() {
             aria-label="Добавить долг"
             onClick={openNewDebt}
           >
-            <Icon name="plus" size={22} />
+            <Icon name="plus" size={24} />
           </button>
         </section>
 

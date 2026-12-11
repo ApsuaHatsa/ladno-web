@@ -15,7 +15,7 @@ export function BottomNav({ items, currentPath, onNavigate }) {
             className={`${styles.tabBtn} ${active ? styles.tabBtnActive : ''}`.trim()}
             aria-current={active ? 'page' : undefined}
           >
-            <Icon name={item.icon} size={20} />
+            <Icon name={item.icon} size={24} />
             <span>{item.label}</span>
             {item.badge > 0 && <span className={styles.badge}>{item.badge}</span>}
           </button>

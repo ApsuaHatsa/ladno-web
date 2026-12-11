@@ -5,7 +5,7 @@
   background-color: var(--subtle);
   padding: 4px;
   border-radius: var(--radius-lg);
-  gap: 4px;
+  gap: 5px;
 }
 
 .item {
@@ -13,8 +13,8 @@
   border: none;
   background: transparent;
   color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   border-radius: 12px;
   cursor: pointer;
   padding: 6px 10px;
