@@ -6,14 +6,16 @@
 
 .pageTitle {
   margin: 0;
-  font-size: 1.55rem;
-  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .hero {
   background-color: var(--hero-bg);
   color: var(--hero-text);
+  border: 1px solid var(--hero-border);
   border-radius: var(--radius-lg);
   min-height: 104px;
   padding: 13px 18px 14px;
@@ -48,7 +50,7 @@
   border-radius: var(--radius-lg);
   border: none;
   background-color: var(--primary);
-  color: #142e40;
+  color: var(--hero-add-icon);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -68,9 +70,11 @@
 
 .settingItem {
   background-color: var(--surface);
+  color: var(--text);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 14px 16px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -183,4 +187,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .desktopOnlyHeader {
+    display: none;
+  }
 }

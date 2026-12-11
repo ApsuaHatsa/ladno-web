@@ -20,6 +20,7 @@ export function DebtForm({
   submitLabel = 'Сохранить долг',
   submitting = false,
   serverError = '',
+  footerNote = '',
   onSubmit,
   onCancel,
 }) {
@@ -164,6 +165,7 @@ export function DebtForm({
             Отмена
           </Button>
         )}
+        {footerNote && <p className={styles.footerNote}>{footerNote}</p>}
       </div>
     </form>
   );

@@ -29,9 +29,13 @@ export function NewDebtPage() {
   }
 
   return (
-    <AppShell unreadCount={2}>
+    <AppShell
+      unreadCount={2}
+      headerTitle="Новый долг"
+      onBack={() => navigate(`/debts?direction=${initialDirection}`)}
+    >
       <div className={styles.stack}>
-        <div className={styles.subHeader}>
+        <div className={`${styles.subHeader} ${styles.desktopOnlyHeader}`}>
           <button
             type="button"
             className={styles.iconBtn}
@@ -48,8 +52,8 @@ export function NewDebtPage() {
           submitLabel="Сохранить долг"
           submitting={submitting}
           serverError={serverError}
+          footerNote="Запись будет доступна только вам."
           onSubmit={handleCreate}
-          onCancel={() => navigate(`/debts?direction=${initialDirection}`)}
         />
       </div>
     </AppShell>
