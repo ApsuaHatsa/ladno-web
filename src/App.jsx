@@ -4,6 +4,7 @@ import { RouterProvider, useRouter } from './context/RouterContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { DebtDetailPage } from './pages/DebtDetailPage';
 import { DebtsPage } from './pages/DebtsPage';
+import { EditDebtPage } from './pages/EditDebtPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NewDebtPage } from './pages/NewDebtPage';
@@ -34,6 +35,10 @@ function AppRoutes() {
 
   if (pathname === '/debts/new') return <NewDebtPage />;
   if (pathname === '/debts/search') return <SearchPage />;
+  const editDebtMatch = /^\/debts\/(\d+)\/edit$/.exec(pathname);
+  if (editDebtMatch) {
+    return <EditDebtPage debtId={Number(editDebtMatch[1])} />;
+  }
   const debtDetailMatch = /^\/debts\/(\d+)$/.exec(pathname);
   if (debtDetailMatch) {
     return <DebtDetailPage debtId={Number(debtDetailMatch[1])} />;

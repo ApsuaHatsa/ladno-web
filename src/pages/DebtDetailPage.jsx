@@ -127,12 +127,7 @@ export function DebtDetailPage({ debtId }) {
         type="button"
         className={styles.headerIconBtn}
         aria-label="Редактировать долг"
-        onClick={() =>
-          setInfoModal({
-            title: 'Редактирование долга',
-            description: 'Экран редактирования будет подключен в задаче ID=75.',
-          })
-        }
+        onClick={() => navigate(`/debts/${debt.id}/edit`)}
       >
         <Icon name="edit" size={24} />
       </button>

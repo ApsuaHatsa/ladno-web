@@ -673,8 +673,10 @@ function handleDebtsRoute(method, path, body, query, state, userId) {
 
       const repaidCents = parseCents(current.repaid_amount);
       let nextInitialCents = parseCents(current.initial_amount);
-      if (body?.initial_amount !== undefined) {
-        const parsed = parseCents(body.initial_amount);
+      const rawAmount =
+        body?.initial_amount !== undefined ? body.initial_amount : body?.amount;
+      if (rawAmount !== undefined) {
+        const parsed = parseCents(rawAmount);
         if (parsed === null || parsed <= 0 || parsed < repaidCents) {
           throw createApiError(
             400,
