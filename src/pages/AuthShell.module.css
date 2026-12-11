@@ -14,16 +14,18 @@
   gap: 20px;
 }
 
-.topBar {
+.headerRow {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  gap: 6px;
+  min-height: 44px;
 }
 
 .backBtn {
   min-width: 44px;
   min-height: 44px;
   margin-left: -10px;
+  flex-shrink: 0;
   border: none;
   background: transparent;
   color: var(--text);
@@ -34,6 +36,10 @@
   border-radius: var(--radius-sm);
 }
 
+.backBtn:hover {
+  background-color: var(--subtle);
+}
+
 .titleBlock {
   display: flex;
   flex-direction: column;
@@ -42,7 +48,7 @@
 
 .title {
   margin: 0;
-  font-size: 30px;
+  font-size: clamp(24px, 7vw, 30px);
   line-height: 1.25;
   font-weight: 700;
   letter-spacing: -0.02em;

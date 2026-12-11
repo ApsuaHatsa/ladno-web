@@ -60,19 +60,18 @@ export function ResetPasswordPage() {
   return (
     <div className={styles.page}>
       <div className={styles.content}>
-        <div className={styles.topBar}>
-          <button
-            type="button"
-            className={styles.backBtn}
-            aria-label="Назад"
-            onClick={() => navigate('/login')}
-          >
-            <Icon name="arrow-left" size={24} />
-          </button>
-        </div>
-
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Новый пароль</h1>
+          <div className={styles.headerRow}>
+            <button
+              type="button"
+              className={styles.backBtn}
+              aria-label="Назад"
+              onClick={() => navigate('/login')}
+            >
+              <Icon name="arrow-left" size={24} />
+            </button>
+            <h1 className={styles.title}>Новый пароль</h1>
+          </div>
           <p className={styles.subtitle}>
             Придумайте надёжный пароль, который вы не забудете.
           </p>

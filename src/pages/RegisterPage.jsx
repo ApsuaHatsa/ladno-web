@@ -70,18 +70,17 @@ export function RegisterPage() {
   return (
     <div className={styles.page}>
       <div className={styles.content}>
-        <div className={styles.topBar}>
+        <div className={styles.headerRow}>
           <button
             type="button"
             className={styles.backBtn}
             aria-label="Назад ко входу"
             onClick={() => navigate('/login')}
           >
-            <Icon name="arrow-left" size={20} />
+            <Icon name="arrow-left" size={22} />
           </button>
+          <Logo />
         </div>
-
-        <Logo />
 
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>Регистрация</h1>

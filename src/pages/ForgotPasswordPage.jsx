@@ -44,19 +44,18 @@ export function ForgotPasswordPage() {
   return (
     <div className={styles.page}>
       <div className={styles.content}>
-        <div className={styles.topBar}>
-          <button
-            type="button"
-            className={styles.backBtn}
-            aria-label="Назад ко входу"
-            onClick={() => navigate('/login')}
-          >
-            <Icon name="arrow-left" size={24} />
-          </button>
-        </div>
-
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Забыли пароль?</h1>
+          <div className={styles.headerRow}>
+            <button
+              type="button"
+              className={styles.backBtn}
+              aria-label="Назад ко входу"
+              onClick={() => navigate('/login')}
+            >
+              <Icon name="arrow-left" size={24} />
+            </button>
+            <h1 className={styles.title}>Забыли пароль?</h1>
+          </div>
           <p className={styles.subtitle}>
             Ничего страшного, давайте попробуем восстановить доступ.
           </p>
