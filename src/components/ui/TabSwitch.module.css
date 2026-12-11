@@ -4,7 +4,7 @@
   grid-auto-columns: 1fr;
   background-color: var(--subtle);
   padding: 4px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   gap: 4px;
 }
 
@@ -13,9 +13,9 @@
   border: none;
   background: transparent;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
   padding: 6px 10px;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -24,5 +24,4 @@
 .active {
   background-color: var(--surface);
   color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
