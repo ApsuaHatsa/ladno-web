@@ -388,17 +388,22 @@ function handleAuthRoute(method, path, body, state) {
   return undefined;
 }
 
-function handleAuthorizedAuthRoute(method, path, body, userId) {
+function handleAuthorizedAuthRoute(method, path, body, state, userId) {
   if (method === 'POST' && path === '/auth/password/change') {
     const currentPassword = body?.current_password || '';
     const newPassword = body?.new_password || '';
 
-    const invalidCurrent =
-      !currentPassword ||
-      currentPassword === 'wrong' ||
-      (DEMO_SEED_IDS.has(userId) && currentPassword !== DEMO_LOGIN_SECRET);
+    const savedDigest = state.passwordDigests?.[userId];
+    const validCurrent =
+      Boolean(currentPassword) &&
+      currentPassword !== 'wrong' &&
+      (savedDigest
+        ? digestMockPassword(currentPassword) === savedDigest
+        : DEMO_SEED_IDS.has(userId)
+          ? currentPassword === DEMO_LOGIN_SECRET
+          : true);
 
-    if (invalidCurrent) {
+    if (!validCurrent) {
       throw createApiError(
         400,
         'invalid_current_password',
@@ -412,6 +417,24 @@ function handleAuthorizedAuthRoute(method, path, body, userId) {
         'Новый пароль: минимум 8 символов, буквы и цифры',
       );
     }
+    if (newPassword === currentPassword) {
+      throw createApiError(
+        422,
+        'validation_error',
+        'Новый пароль должен отличаться от текущего',
+      );
+    }
+
+    state.passwordDigests = state.passwordDigests || {};
+    state.passwordDigests[userId] = digestMockPassword(newPassword);
+    const activeSession = getStoredSession();
+    if (activeSession?.refresh_token) {
+      state.revokedRefreshTokens = state.revokedRefreshTokens || [];
+      if (!state.revokedRefreshTokens.includes(activeSession.refresh_token)) {
+        state.revokedRefreshTokens.push(activeSession.refresh_token);
+      }
+    }
+    saveState(state);
     return { message: 'Пароль изменен' };
   }
   return undefined;
@@ -845,7 +868,13 @@ export async function handleMockRequest(
     throw createApiError(401, 'unauthorized', 'Требуется авторизация');
   }
 
-  const authedAuthResult = handleAuthorizedAuthRoute(method, path, body, userId);
+  const authedAuthResult = handleAuthorizedAuthRoute(
+    method,
+    path,
+    body,
+    state,
+    userId,
+  );
   if (authedAuthResult !== undefined) return authedAuthResult;
 
   const meResult = handleMeRoute(method, path, body, state, userId);

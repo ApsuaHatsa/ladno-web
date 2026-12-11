@@ -6,9 +6,10 @@ import { getEmailError } from '../utils/validation';
 import styles from './AuthShell.module.css';
 
 export function ForgotPasswordPage() {
-  const { navigate } = useRouter();
+  const { search, navigate } = useRouter();
+  const initialEmail = new URLSearchParams(search).get('email') || '';
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [touched, setTouched] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
