@@ -8,6 +8,7 @@ import { LoginPage } from './pages/LoginPage';
 import { NewDebtPage } from './pages/NewDebtPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 const GUEST_ROUTES = new Set(['/login', '/register', '/forgot-password']);
@@ -31,6 +32,7 @@ function AppRoutes() {
   }
 
   if (pathname === '/debts/new') return <NewDebtPage />;
+  if (pathname === '/debts/search') return <SearchPage />;
   if (pathname === '/notifications') return <NotificationsPage />;
   if (pathname === '/settings') return <SettingsPage />;
   return <DebtsPage />;

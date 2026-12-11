@@ -194,4 +194,34 @@ describe('ladno-web mock API layer', () => {
     assert.equal(saved.counterparty_name, 'Мария Волкова');
     assert.equal(saved.remaining_amount, '2500.00');
   });
+
+  it('filters debts by name, comment, state, status and sort order', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(session);
+
+    const byNote = await debtsApi.getList({ search: 'поездка', state: 'active' });
+    assert.equal(byNote.total, 1);
+    assert.equal(byNote.items[0].counterparty_name, 'Денис');
+
+    const byName = await debtsApi.getList({ search: 'Андрей', state: 'active' });
+    assert.equal(byName.total, 1);
+    assert.equal(byName.items[0].counterparty_name, 'Андрей Сафронов');
+
+    const dueSoon = await debtsApi.getList({ state: 'active', status: 'due_soon' });
+    assert.equal(dueSoon.total, 1);
+    assert.equal(dueSoon.items[0].counterparty_name, 'Саид');
+
+    const closed = await debtsApi.getList({ state: 'closed' });
+    assert.equal(closed.total, 1);
+    assert.equal(closed.items[0].counterparty_name, 'Полина');
+
+    const byAmount = await debtsApi.getList({ state: 'active', sort: 'amount_desc' });
+    assert.equal(byAmount.items[0].counterparty_name, 'Денис');
+
+    const empty = await debtsApi.getList({ search: 'НесуществующееИмя', state: 'active' });
+    assert.deepEqual(empty, { total: 0, items: [] });
+  });
 });

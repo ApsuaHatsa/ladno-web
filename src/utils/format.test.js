@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   formatDueDate,
+  formatFoundDebtsCount,
   formatMoney,
   formatSummaryMeta,
   getDebtStatusMeta,
@@ -107,5 +108,10 @@ describe('debt formatting and status helpers', () => {
     );
     assert.equal(closed.tone, 'muted');
     assert.equal(closed.text, 'Закрыт');
+    assert.equal(formatFoundDebtsCount(0), 'Ничего не найдено');
+    assert.equal(formatFoundDebtsCount(1), 'Найден 1 долг');
+    assert.equal(formatFoundDebtsCount(3), 'Найдено 3 долга');
+    assert.equal(formatFoundDebtsCount(5), 'Найдено 5 долгов');
+    assert.equal(formatFoundDebtsCount(21), 'Найден 21 долг');
   });
 });
