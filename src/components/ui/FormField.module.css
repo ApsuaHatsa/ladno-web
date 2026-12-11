@@ -160,8 +160,9 @@
 }
 
 .textareaControl {
-  resize: vertical;
+  resize: none;
   min-height: 94px;
+  max-height: 180px;
   line-height: 1.45;
 }
 
