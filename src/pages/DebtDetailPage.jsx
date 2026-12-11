@@ -40,7 +40,6 @@ export function DebtDetailPage({ debtId }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [infoModal, setInfoModal] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [remindModalOpen, setRemindModalOpen] = useState(false);
   const [remindDraft, setRemindDraft] = useState(true);
@@ -218,13 +217,7 @@ export function DebtDetailPage({ debtId }) {
                 <Button
                   type="button"
                   variant="primary"
-                  onClick={() =>
-                    setInfoModal({
-                      title: 'Запись возврата',
-                      description:
-                        'Экран частичного и полного возврата будет подключен в задаче ID=83.',
-                    })
-                  }
+                  onClick={() => navigate(`/debts/${debt.id}/repay`)}
                 >
                   Записать возврат
                 </Button>
@@ -345,17 +338,6 @@ export function DebtDetailPage({ debtId }) {
         )}
         <Button type="button" variant="primary" onClick={() => setSelectedEvent(null)}>
           Закрыть
-        </Button>
-      </Modal>
-
-      <Modal
-        open={Boolean(infoModal)}
-        title={infoModal?.title || ''}
-        description={infoModal?.description || ''}
-        onClose={() => setInfoModal(null)}
-      >
-        <Button type="button" variant="primary" onClick={() => setInfoModal(null)}>
-          Понятно
         </Button>
       </Modal>
     </AppShell>

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { DebtClosedPage } from './pages/DebtClosedPage';
 import { DebtDetailPage } from './pages/DebtDetailPage';
 import { DebtsPage } from './pages/DebtsPage';
 import { EditDebtPage } from './pages/EditDebtPage';
@@ -11,6 +12,7 @@ import { NewDebtPage } from './pages/NewDebtPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { PasswordResetSentPage } from './pages/PasswordResetSentPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { RepayDebtPage } from './pages/RepayDebtPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -45,6 +47,14 @@ function AppRoutes() {
 
   if (pathname === '/debts/new') return <NewDebtPage />;
   if (pathname === '/debts/search') return <SearchPage />;
+  const repayDebtMatch = /^\/debts\/(\d+)\/repay$/.exec(pathname);
+  if (repayDebtMatch) {
+    return <RepayDebtPage debtId={Number(repayDebtMatch[1])} />;
+  }
+  const closedDebtMatch = /^\/debts\/(\d+)\/closed$/.exec(pathname);
+  if (closedDebtMatch) {
+    return <DebtClosedPage debtId={Number(closedDebtMatch[1])} />;
+  }
   const editDebtMatch = /^\/debts\/(\d+)\/edit$/.exec(pathname);
   if (editDebtMatch) {
     return <EditDebtPage debtId={Number(editDebtMatch[1])} />;

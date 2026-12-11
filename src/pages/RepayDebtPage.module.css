@@ -1,0 +1,186 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.desktopHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .desktopHeader {
+    display: none;
+  }
+}
+
+.backBtn {
+  min-width: 40px;
+  min-height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+.backBtn:hover {
+  background-color: var(--subtle);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.contextBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contextTitle {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.contextSub {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.amountCard {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px 18px;
+  min-height: 122px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: text;
+  transition: border-color 0.15s ease;
+}
+
+.amountCard:focus-within {
+  border-color: var(--primary);
+}
+
+.amountCardError {
+  border-color: var(--danger);
+}
+
+.amountLabel {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.amountInput {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 42px;
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+}
+
+.amountInput:focus-visible {
+  outline: none;
+}
+
+.amountInput::placeholder {
+  color: var(--muted);
+  opacity: 0.45;
+}
+
+.fieldError {
+  margin: -4px 4px 0;
+  font-size: 13px;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.previewCard {
+  background-color: var(--success-bg);
+  color: var(--success);
+  border-radius: var(--radius-lg);
+  min-height: 76px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.previewCardDanger {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.previewLabel {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.previewAmount {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.errorBanner {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.footerNote {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.errorText {
+  color: var(--danger);
+  font-weight: 500;
+}
