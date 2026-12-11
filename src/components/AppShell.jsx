@@ -3,7 +3,13 @@ import { Logo } from './Logo';
 import { BottomNav, Icon } from './ui';
 import styles from './AppShell.module.css';
 
-export function AppShell({ children, unreadCount = 0, headerAction = null }) {
+export function AppShell({
+  children,
+  unreadCount = 0,
+  headerAction = null,
+  headerTitle = '',
+  onBack = null,
+}) {
   const { pathname, navigate } = useRouter();
 
   const navItems = [
@@ -25,7 +31,34 @@ export function AppShell({ children, unreadCount = 0, headerAction = null }) {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Logo />
+          {headerTitle ? (
+            <>
+              <div className={styles.mobileHeader}>
+                {onBack && (
+                  <button
+                    type="button"
+                    className={styles.mobileBackBtn}
+                    aria-label="Назад"
+                    onClick={onBack}
+                  >
+                    <Icon name="arrow-left" size={24} />
+                  </button>
+                )}
+                <h1
+                  className={
+                    onBack ? styles.mobileSubTitle : styles.mobilePageTitle
+                  }
+                >
+                  {headerTitle}
+                </h1>
+              </div>
+              <div className={styles.desktopBrand}>
+                <Logo />
+              </div>
+            </>
+          ) : (
+            <Logo />
+          )}
 
           <nav className={styles.desktopNav} aria-label="Основная навигация">
             {navItems.map((tab) => {

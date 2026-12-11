@@ -51,12 +51,12 @@ export function LoginPage() {
       <div className={styles.content}>
         <Logo />
 
-        <div className={styles.titleBlock}>
-          <h1 className={styles.title}>
-            {authError ? 'С возвращением' : 'Вход'}
-          </h1>
-          <p className={styles.subtitle}>Войдите, чтобы увидеть свои записи.</p>
-        </div>
+        {authError && (
+          <div className={styles.titleBlock}>
+            <h1 className={styles.title}>С возвращением</h1>
+            <p className={styles.subtitle}>Войдите, чтобы увидеть свои записи.</p>
+          </div>
+        )}
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <Input
@@ -139,7 +139,7 @@ export function LoginPage() {
         )}
       </div>
 
-      <footer className={styles.footer}>ladno · личный учет долгов</footer>
+      <footer className={styles.footer}>ladno · личный учёт долгов</footer>
     </div>
   );
 }

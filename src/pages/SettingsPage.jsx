@@ -20,9 +20,11 @@ export function SettingsPage() {
   }
 
   return (
-    <AppShell unreadCount={2}>
+    <AppShell unreadCount={2} headerTitle="Настройки">
       <div className={styles.stack}>
-        <h1 className={styles.pageTitle}>Настройки</h1>
+        <h1 className={`${styles.pageTitle} ${styles.desktopOnlyHeader}`}>
+          Настройки
+        </h1>
 
         <div className={styles.card}>
           <span className={styles.settingTitle}>{user?.name || 'Пользователь'}</span>

@@ -7,9 +7,11 @@ export function NotificationsPage() {
   const [tab, setTab] = useState('all');
 
   return (
-    <AppShell unreadCount={2}>
+    <AppShell unreadCount={2} headerTitle="Уведомления">
       <div className={styles.stack}>
-        <h1 className={styles.pageTitle}>Уведомления</h1>
+        <h1 className={`${styles.pageTitle} ${styles.desktopOnlyHeader}`}>
+          Уведомления
+        </h1>
 
         <TabSwitch
           ariaLabel="Фильтр уведомлений"

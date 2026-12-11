@@ -182,7 +182,7 @@ export function RegisterPage() {
         </p>
       </div>
 
-      <footer className={styles.footer}>ladno · личный учет долгов</footer>
+      <footer className={styles.footer}>ladno · личный учёт долгов</footer>
     </div>
   );
 }

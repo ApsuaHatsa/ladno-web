@@ -45,7 +45,7 @@ export function ForgotPasswordPage() {
         </Button>
       </div>
 
-      <footer className={styles.footer}>ladno · личный учет долгов</footer>
+      <footer className={styles.footer}>ladno · личный учёт долгов</footer>
     </div>
   );
 }
