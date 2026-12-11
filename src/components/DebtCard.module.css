@@ -1,14 +1,15 @@
 .card {
   width: 100%;
-  min-height: 125px;
+  min-height: 126px;
   background-color: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  padding: 20px 18px;
+  padding: 16px;
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  justify-content: center;
+  gap: 10px;
   text-align: left;
   transition: border-color 0.15s ease, transform 0.12s ease;
 }
@@ -33,7 +34,7 @@
 }
 
 .person {
-  font-size: 1rem;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -47,7 +48,7 @@
 }
 
 .remaining {
-  font-size: 1rem;
+  font-size: 18px;
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -63,19 +64,20 @@
 
 .comment {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 14px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .bottom {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
   margin-top: auto;
-  padding-top: 14px;
-  font-size: 0.8125rem;
+  padding-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .due {

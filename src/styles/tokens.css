@@ -19,7 +19,7 @@
   --bg-dark: #0d1721;
   --surface-dark: #172532;
   --subtle-dark: #213544;
-  --line-dark: #213544;
+  --line-dark: #2b4151;
   --text-dark: #eff7fc;
   --muted-dark: #a6bac9;
   --hero-dark: #172532;
@@ -28,7 +28,7 @@
   --on-primary-dark: #eff7fc;
   --danger-dark: #ff91a7;
   --danger-bg-dark: #402735;
-  --success-dark: #34d399;
+  --success-dark: #6ad6b5;
   --info-dark: #68d0f5;
 
   --bg: var(--bg-light);
@@ -71,7 +71,7 @@
     --danger-bg: var(--danger-bg-dark);
     --success: var(--success-dark);
     --info: var(--info-dark);
-    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+    --shadow-card: none;
   }
 }
 
@@ -95,7 +95,7 @@
   --danger-bg: var(--danger-bg-dark);
   --success: var(--success-dark);
   --info: var(--info-dark);
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+  --shadow-card: none;
 }
 
 @supports (color: light-dark(white, black)) {
