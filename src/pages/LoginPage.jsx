@@ -9,9 +9,12 @@ import styles from './AuthShell.module.css';
 
 export function LoginPage() {
   const { login } = useAuth();
-  const { navigate } = useRouter();
+  const { search, navigate } = useRouter();
+  const params = new URLSearchParams(search);
+  const resetSuccess = params.get('reset') === '1';
+  const prefilledEmail = (params.get('email') || '').trim();
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(prefilledEmail);
   const [password, setPassword] = useState('');
   const [touched, setTouched] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -51,11 +54,20 @@ export function LoginPage() {
       <div className={styles.content}>
         <Logo />
 
-        {authError && (
+        {authError ? (
           <div className={styles.titleBlock}>
             <h1 className={styles.title}>С возвращением</h1>
             <p className={styles.subtitle}>Войдите, чтобы увидеть свои записи.</p>
           </div>
+        ) : (
+          resetSuccess && (
+            <div className={styles.infoCard} role="status">
+              <p className={styles.infoTitle}>Пароль обновлён</p>
+              <p className={styles.infoText}>
+                Теперь войдите в аккаунт с новым паролем.
+              </p>
+            </div>
+          )
         )}
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>

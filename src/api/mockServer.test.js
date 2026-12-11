@@ -279,4 +279,53 @@ describe('ladno-web mock API layer', () => {
       (err) => err.status === 429 && err.code === 'rate_limited',
     );
   });
+
+  it('confirms password reset with one-time token and updates login password without saving plaintext', async () => {
+    await authApi.requestPasswordReset('alex@example.com');
+
+    await assert.rejects(
+      () =>
+        authApi.confirmPasswordReset({
+          token: 'expired',
+          new_password: 'NewPassword99',
+        }),
+      (err) => err.status === 401 && err.code === 'invalid_or_expired_token',
+    );
+
+    await assert.rejects(
+      () =>
+        authApi.confirmPasswordReset({
+          token: 'reset-tok-1',
+          new_password: 'short',
+        }),
+      (err) => err.status === 422 && err.code === 'validation_error',
+    );
+
+    const resetRes = await authApi.confirmPasswordReset({
+      token: 'reset-tok-1',
+      new_password: 'NewPassword99',
+    });
+    assert.equal(resetRes.user.email, 'alex@example.com');
+    assert.equal(storage.dump().includes('NewPassword99'), false);
+
+    await assert.rejects(
+      () =>
+        authApi.confirmPasswordReset({
+          token: 'reset-tok-1',
+          new_password: 'AnotherPassword99',
+        }),
+      (err) => err.status === 401 && err.code === 'invalid_or_expired_token',
+    );
+
+    await assert.rejects(
+      () => authApi.login({ email: 'alex@example.com', password: 'Password123' }),
+      (err) => err.status === 401 && err.code === 'invalid_credentials',
+    );
+
+    const loginRes = await authApi.login({
+      email: 'alex@example.com',
+      password: 'NewPassword99',
+    });
+    assert.equal(loginRes.user.email, 'alex@example.com');
+  });
 });

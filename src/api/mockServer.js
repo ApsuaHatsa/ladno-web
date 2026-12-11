@@ -100,6 +100,18 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function digestMockPassword(password) {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  const str = String(password || '');
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 0x01000193);
+    h2 = Math.imul(h2 ^ (code + i), 0x85ebca6b);
+  }
+  return `${h1 >>> 0}:${h2 >>> 0}`;
+}
+
 function parseCents(amountValue) {
   const normalized = String(amountValue ?? '').trim().replace(',', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
@@ -249,11 +261,14 @@ function handleAuthRoute(method, path, body, state) {
     }
 
     const user = state.users.find((u) => u.email.toLowerCase() === email);
+    const savedDigest = user ? state.passwordDigests?.[user.id] : undefined;
     const validPassword =
       user && password !== 'error123'
-        ? DEMO_SEED_IDS.has(user.id)
-          ? password === DEMO_LOGIN_SECRET
-          : isStrongPassword(password)
+        ? savedDigest
+          ? digestMockPassword(password) === savedDigest
+          : DEMO_SEED_IDS.has(user.id)
+            ? password === DEMO_LOGIN_SECRET
+            : isStrongPassword(password)
         : false;
 
     if (!user || !validPassword) {
@@ -326,6 +341,11 @@ function handleAuthRoute(method, path, body, state) {
         'Повторный запрос возможен через 60 секунд',
       );
     }
+    state.lastResetEmail = email;
+    state.usedResetTokens = (state.usedResetTokens || []).filter(
+      (t) => t !== 'mock_reset_token',
+    );
+    saveState(state);
     return {
       message:
         'Если аккаунт с такой почтой существует, ссылка для сброса отправлена',
@@ -336,7 +356,8 @@ function handleAuthRoute(method, path, body, state) {
   if (method === 'POST' && path === '/auth/password/resets') {
     const token = (body?.token || '').trim();
     const newPassword = body?.new_password || '';
-    if (!token || token === 'expired') {
+    const usedTokens = state.usedResetTokens || [];
+    if (!token || token === 'expired' || usedTokens.includes(token)) {
       throw createApiError(
         401,
         'invalid_or_expired_token',
@@ -350,7 +371,14 @@ function handleAuthRoute(method, path, body, state) {
         'Минимум 8 символов, буквы и цифры',
       );
     }
-    const user = state.users[0];
+    const targetEmail = (state.lastResetEmail || '').toLowerCase();
+    const user =
+      state.users.find((u) => u.email.toLowerCase() === targetEmail) ||
+      state.users[0];
+    state.passwordDigests = state.passwordDigests || {};
+    state.passwordDigests[user.id] = digestMockPassword(newPassword);
+    state.usedResetTokens = [...usedTokens, token];
+    saveState(state);
     return {
       ...makeTokens(user.id),
       user: toPublicUser(user),
