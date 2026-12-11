@@ -86,10 +86,7 @@ export function DebtsPage() {
       type="button"
       className={styles.iconBtn}
       aria-label="Поиск"
-      onClick={() => {
-        setSelectedDebt(null);
-        setModalOpen(true);
-      }}
+      onClick={() => navigate(`/debts/search?from=${direction}`)}
     >
       <Icon name="search" size={24} />
     </button>
@@ -211,13 +208,9 @@ export function DebtsPage() {
       </div>
 
       <Modal
-        open={modalOpen}
-        title={selectedDebt ? selectedDebt.counterparty_name : 'Раздел в разработке'}
-        description={
-          selectedDebt
-            ? 'Детали долга, история и возвраты будут подключены в задаче ID=41.'
-            : 'Поиск и фильтры будут подключены в задаче ID=76.'
-        }
+        open={modalOpen && Boolean(selectedDebt)}
+        title={selectedDebt?.counterparty_name || ''}
+        description="Детали долга, история и возвраты будут подключены в задаче ID=41."
         onClose={() => setModalOpen(false)}
       >
         <Button type="button" variant="primary" onClick={() => setModalOpen(false)}>

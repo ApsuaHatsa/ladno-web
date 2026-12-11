@@ -126,3 +126,12 @@ export function getDebtStatusMeta(debt, referenceDate = new Date()) {
     hasPartial: false,
   };
 }
+
+export function formatFoundDebtsCount(count) {
+  const n = Math.max(0, Number(count) || 0);
+  if (n === 0) return 'Ничего не найдено';
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `Найден ${n} долг`;
+  return `Найдено ${pluralizeRu(n, 'долг', 'долга', 'долгов')}`;
+}

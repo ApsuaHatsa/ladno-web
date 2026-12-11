@@ -143,6 +143,15 @@ function computeDebtStatus(debt) {
   return { ...debt, status: 'active', overdue_days: 0 };
 }
 
+function isDueSoon(dueDate) {
+  if (!dueDate) return false;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const diffDays = Math.round(
+    (Date.parse(dueDate) - Date.parse(todayIso)) / 86_400_000,
+  );
+  return diffDays >= 0 && diffDays <= 3;
+}
+
 function makeTokens(userId) {
   const stamp = Date.now().toString(36);
   const rand = Math.random().toString(36).slice(2, 6);
@@ -455,6 +464,13 @@ function handleDebtsRoute(method, path, body, query, state, userId) {
 
     if (query.status === 'no_due_date') {
       list = list.filter((d) => d.due_date === null && d.status !== 'closed');
+    } else if (query.status === 'due_soon') {
+      list = list.filter((d) => d.status === 'active' && isDueSoon(d.due_date));
+    } else if (query.status === 'in_time') {
+      list = list.filter(
+        (d) =>
+          d.status === 'active' && d.due_date !== null && !isDueSoon(d.due_date),
+      );
     } else if (query.status) {
       list = list.filter((d) => d.status === query.status);
     }
