@@ -9,11 +9,17 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NewDebtPage } from './pages/NewDebtPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { PasswordResetSentPage } from './pages/PasswordResetSentPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 
-const GUEST_ROUTES = new Set(['/login', '/register', '/forgot-password']);
+const GUEST_ROUTES = new Set([
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/forgot-password/sent',
+]);
 
 function AppRoutes() {
   const { isAuthenticated } = useAuth();
@@ -29,6 +35,7 @@ function AppRoutes() {
 
   if (!isAuthenticated) {
     if (pathname === '/register') return <RegisterPage />;
+    if (pathname === '/forgot-password/sent') return <PasswordResetSentPage />;
     if (pathname === '/forgot-password') return <ForgotPasswordPage />;
     return <LoginPage />;
   }

@@ -1,10 +1,44 @@
-import { Logo } from '../components/Logo';
-import { Button, Icon } from '../components/ui';
+import { useState } from 'react';
+import { authApi } from '../api';
+import { Button, Icon, Input } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
+import { getEmailError } from '../utils/validation';
 import styles from './AuthShell.module.css';
 
 export function ForgotPasswordPage() {
   const { navigate } = useRouter();
+
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState('');
+
+  const trimmedEmail = email.trim();
+  const rawEmailError = getEmailError(email);
+  const emailError = touched.email || touched.submit ? rawEmailError : '';
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setTouched({ email: true, submit: true });
+    setServerError('');
+
+    if (rawEmailError) {
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await authApi.requestPasswordReset(trimmedEmail);
+      const retryAfter = Number(res?.retry_after_seconds || 60);
+      navigate(
+        `/forgot-password/sent?email=${encodeURIComponent(trimmedEmail)}&retry=${retryAfter}`,
+      );
+    } catch (err) {
+      setServerError(err?.message || 'Не удалось отправить запрос на восстановление');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div className={styles.page}>
@@ -16,33 +50,46 @@ export function ForgotPasswordPage() {
             aria-label="Назад ко входу"
             onClick={() => navigate('/login')}
           >
-            <Icon name="arrow-left" size={20} />
+            <Icon name="arrow-left" size={24} />
           </button>
         </div>
 
-        <Logo />
-
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Восстановление пароля</h1>
+          <h1 className={styles.title}>Забыли пароль?</h1>
           <p className={styles.subtitle}>
-            Форма сброса доступа будет подключена на следующем этапе.
+            Ничего страшного, давайте попробуем восстановить доступ.
           </p>
         </div>
 
-        <div className={styles.infoCard}>
-          <p className={styles.infoText}>
-            В текущем мок-режиме для проверки входа используйте аккаунт{' '}
-            <b>alex@example.com</b> и пароль <b>Password123</b>.
-          </p>
-        </div>
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          <Input
+            name="email"
+            label="Электронная почта"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+            placeholder="alex@example.com"
+            autoComplete="username"
+            spellCheck={false}
+            autoCapitalize="none"
+            autoCorrect="off"
+            enterKeyHint="done"
+            error={emailError}
+            required
+          />
 
-        <Button
-          type="button"
-          variant="primary"
-          onClick={() => navigate('/login')}
-        >
-          Вернуться ко входу
-        </Button>
+          {serverError && (
+            <div className={styles.errorCard} role="alert">
+              <span className={styles.errorTitle}>Не удалось отправить письмо</span>
+              <span className={styles.errorText}>{serverError}</span>
+            </div>
+          )}
+
+          <Button type="submit" variant="primary" loading={submitting}>
+            Восстановить доступ
+          </Button>
+        </form>
       </div>
 
       <footer className={styles.footer}>ladno · личный учёт долгов</footer>

@@ -263,4 +263,20 @@ describe('ladno-web mock API layer', () => {
       (err) => err.status === 409 && err.code === 'debt_closed',
     );
   });
+
+  it('handles password reset request validation, rate limit and success', async () => {
+    const res = await authApi.requestPasswordReset('alex@example.com');
+    assert.equal(res.retry_after_seconds, 60);
+    assert.ok(res.message);
+
+    await assert.rejects(
+      () => authApi.requestPasswordReset('bad-email'),
+      (err) => err.status === 422 && err.code === 'validation_error',
+    );
+
+    await assert.rejects(
+      () => authApi.requestPasswordReset('ratelimit@example.com'),
+      (err) => err.status === 429 && err.code === 'rate_limited',
+    );
+  });
 });
