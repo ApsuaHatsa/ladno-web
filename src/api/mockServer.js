@@ -453,6 +453,9 @@ function handleMeRoute(method, path, body, state, userId) {
 
   if (method === 'PATCH' && path === '/me/settings') {
     const allowedThemes = new Set(['light', 'dark', 'system']);
+    const allowedDays = new Set([0, 1, 2, 3, 7, 14, 30]);
+    const hhmmRe = /^([01]\d|2[0-3]):[0-5]\d$/;
+
     if (body?.theme !== undefined && !allowedThemes.has(body.theme)) {
       throw createApiError(
         422,
@@ -460,6 +463,27 @@ function handleMeRoute(method, path, body, state, userId) {
         'Недопустимая тема оформления',
       );
     }
+    if (
+      body?.remind_days_before !== undefined &&
+      (!Array.isArray(body.remind_days_before) ||
+        body.remind_days_before.some((d) => !allowedDays.has(Number(d))))
+    ) {
+      throw createApiError(
+        422,
+        'validation_error',
+        'Недопустимый набор дней напоминания',
+      );
+    }
+    for (const timeField of ['remind_time', 'quiet_hours_start', 'quiet_hours_end']) {
+      if (body?.[timeField] !== undefined && !hhmmRe.test(String(body[timeField]))) {
+        throw createApiError(
+          422,
+          'validation_error',
+          'Некорректный формат времени (ожидается ЧЧ:ММ)',
+        );
+      }
+    }
+
     const current = state.settingsByUser[userId] || createDefaultSettings();
     const updated = { ...current, ...(body || {}) };
     state.settingsByUser[userId] = updated;

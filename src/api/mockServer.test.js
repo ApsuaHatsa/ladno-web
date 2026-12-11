@@ -441,4 +441,39 @@ describe('ladno-web mock API layer', () => {
     const reloaded = await meApi.getSettings();
     assert.equal(reloaded.theme, 'dark');
   });
+
+  it('updates and persists notification channels, schedule and quiet hours', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(session);
+
+    await assert.rejects(
+      () => meApi.updateSettings({ remind_time: '99:00' }),
+      (err) => err.status === 422 && err.code === 'validation_error',
+    );
+
+    const updated = await meApi.updateSettings({
+      push_enabled: false,
+      email_enabled: true,
+      due_reminders_enabled: true,
+      remind_days_before: [3, 1, 0],
+      remind_time: '10:30',
+      quiet_hours_enabled: true,
+      quiet_hours_start: '23:00',
+      quiet_hours_end: '08:00',
+    });
+    assert.equal(updated.push_enabled, false);
+    assert.equal(updated.email_enabled, true);
+    assert.deepEqual(updated.remind_days_before, [3, 1, 0]);
+    assert.equal(updated.remind_time, '10:30');
+    assert.equal(updated.quiet_hours_start, '23:00');
+    assert.equal(updated.quiet_hours_end, '08:00');
+
+    const freshRead = await meApi.getSettings();
+    assert.equal(freshRead.email_enabled, true);
+    assert.equal(freshRead.remind_time, '10:30');
+    assert.deepEqual(freshRead.remind_days_before, [3, 1, 0]);
+  });
 });
