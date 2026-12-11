@@ -224,4 +224,43 @@ describe('ladno-web mock API layer', () => {
     const empty = await debtsApi.getList({ search: 'НесуществующееИмя', state: 'active' });
     assert.deepEqual(empty, { total: 0, items: [] });
   });
+
+  it('PATCH /debts/:id updates debt fields and clears due_date on overdue debt', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession(session);
+
+    const updated = await debtsApi.update(1, {
+      counterparty_name: 'Игорь Петров',
+      initial_amount: '5500.00',
+      due_date: '2026-12-30',
+      comment: 'Обновленный комментарий',
+      remind_enabled: true,
+    });
+    assert.equal(updated.counterparty_name, 'Игорь Петров');
+    assert.equal(updated.initial_amount, '5500.00');
+    assert.equal(updated.remaining_amount, '5500.00');
+    assert.equal(updated.due_date, '2026-12-30');
+    assert.equal(updated.comment, 'Обновленный комментарий');
+
+    const cleared = await debtsApi.update(1, {
+      due_date: null,
+      remind_enabled: false,
+    });
+    assert.equal(cleared.due_date, null);
+    assert.equal(cleared.remind_enabled, false);
+    assert.equal(cleared.status, 'active');
+
+    const fetched = await debtsApi.getById(1);
+    assert.equal(fetched.due_date, null);
+    assert.equal(fetched.status, 'active');
+    assert.equal(fetched.initial_amount, '5500.00');
+
+    await assert.rejects(
+      () => debtsApi.update(5, { counterparty_name: 'Полина' }),
+      (err) => err.status === 409 && err.code === 'debt_closed',
+    );
+  });
 });
