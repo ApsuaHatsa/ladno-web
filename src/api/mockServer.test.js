@@ -4,6 +4,7 @@ import {
   authApi,
   clearStoredSession,
   debtsApi,
+  getStoredSession,
   meApi,
   notificationsApi,
   resetMockState,
@@ -373,6 +374,23 @@ describe('ladno-web mock API layer', () => {
     await authApi.logout(session.refresh_token);
     await assert.rejects(
       () => authApi.refresh(session.refresh_token),
+      (err) => err.status === 401 && err.code === 'invalid_refresh_token',
+    );
+  });
+
+  it('revokes the rotated refresh token when logout is retried after a 401', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession({ ...session, access_token: null });
+
+    await authApi.logout(session.refresh_token);
+
+    const rotated = getStoredSession();
+    assert.notEqual(rotated.refresh_token, session.refresh_token);
+    await assert.rejects(
+      () => authApi.refresh(rotated.refresh_token),
       (err) => err.status === 401 && err.code === 'invalid_refresh_token',
     );
   });

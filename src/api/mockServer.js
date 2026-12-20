@@ -314,6 +314,9 @@ function handleAuthRoute(method, path, body, state) {
   }
 
   if (method === 'POST' && path === '/auth/logout') {
+    if (!getStoredSession()?.access_token) {
+      throw createApiError(401, 'unauthorized', 'Требуется авторизация');
+    }
     const token = body?.refresh_token;
     if (token) {
       state.revokedRefreshTokens = state.revokedRefreshTokens || [];
