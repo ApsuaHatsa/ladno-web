@@ -105,17 +105,20 @@ export async function apiRequest(
   path,
   { body = null, query = {}, auth = true, signal } = {},
 ) {
-  const exec = () =>
+  const exec = (requestBody = body) =>
     USE_MOCKS
-      ? handleMockRequest(method, path, body, query, { signal })
-      : rawFetch(method, path, body, query, auth, signal);
+      ? handleMockRequest(method, path, requestBody, query, { signal })
+      : rawFetch(method, path, requestBody, query, auth, signal);
 
   try {
     return await exec();
   } catch (err) {
     if (err?.status === 401 && auth && path !== '/auth/refresh') {
       try {
-        await refreshTokens();
+        const session = await refreshTokens();
+        if (path === '/auth/logout') {
+          return await exec({ refresh_token: session.refresh_token });
+        }
         return await exec();
       } catch {
         clearStoredSession();
