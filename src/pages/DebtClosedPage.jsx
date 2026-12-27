@@ -3,24 +3,10 @@ import { debtsApi } from '../api';
 import { AppShell } from '../components/AppShell';
 import { Button, Icon } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
-import { formatDateDayMonth, formatMoney } from '../utils/format';
+import { formatDebtDate, formatMoney } from '../utils/format';
 import styles from './DebtClosedPage.module.css';
 
-function formatFullRuDate(isoDate) {
-  if (!isoDate) return '';
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(isoDate));
-  if (!match) return formatDateDayMonth(isoDate);
-  const dt = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return dt
-    .toLocaleDateString('ru-RU', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-    .replace(/\s*г\.$/, '');
-}
-
-export function DebtClosedPage({ debtId }) {
+export function DebtClosedPage({ debtId, timeZone }) {
   const { search, navigate } = useRouter();
   const params = new URLSearchParams(search);
   const paramAmount = params.get('amount') || '';
@@ -48,7 +34,7 @@ export function DebtClosedPage({ debtId }) {
   const closedDate = paramDate || debt?.closed_at || '';
   const direction = debt?.direction === 'owed_to_me' ? 'owed_to_me' : 'i_owe';
 
-  const metaParts = [debt?.comment, formatFullRuDate(closedDate)].filter(Boolean);
+  const metaParts = [debt?.comment, formatDebtDate(closedDate, timeZone, { year: 'numeric' })].filter(Boolean);
 
   return (
     <AppShell headerTitle="Всё в ладу">

@@ -24,6 +24,31 @@ export function formatDateDayMonth(isoDate) {
   return dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
 }
 
+export function formatDebtDate(value, timeZone, { year } = {}) {
+  if (!value) return '';
+  const calendarDate = parseIsoDateLocal(value);
+  const date = calendarDate || new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+
+  const format = { day: 'numeric', month: 'long', year };
+  let formatted;
+  try {
+    formatted = date.toLocaleDateString('ru-RU', {
+      ...format,
+      timeZone: calendarDate ? undefined : timeZone,
+    });
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    formatted = date.toLocaleDateString('ru-RU', format);
+  }
+  return formatted.replace(/\s*г\.$/, '');
+}
+
+export function formatDebtCreationDate(createdAt, history) {
+  const creation = history.find((item) => item.kind === 'debt_created');
+  return formatDateDayMonth(creation?.event_date || createdAt);
+}
+
 export function formatDueDate(isoDate) {
   if (!isoDate) return 'Без срока';
   return `До ${formatDateDayMonth(isoDate)}`;

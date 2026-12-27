@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   formatDateDayMonth,
+  formatDebtCreationDate,
+  formatDebtDate,
   formatDueDate,
   formatFoundDebtsCount,
   formatMoney,
@@ -24,6 +26,28 @@ describe('debt formatting and status helpers', () => {
     assert.equal(
       formatSummaryMeta({ active_count: 1, overdue_count: 0 }),
       '1 открытый',
+    );
+  });
+
+  it('uses the creation event date in the account time zone', () => {
+    const createdAt = '2026-12-27T21:07:00Z';
+    const history = [
+      { kind: 'repayment', event_date: '2026-12-29' },
+      { kind: 'debt_created', event_date: '2026-12-28', created_at: createdAt },
+    ];
+
+    assert.equal(formatDebtCreationDate(createdAt, history), '28 декабря');
+    assert.equal(formatDebtCreationDate(createdAt, []), '27 декабря');
+  });
+
+  it('converts closure timestamps but preserves calendar repayment dates', () => {
+    const closedAt = '2026-12-27T21:15:00Z';
+    assert.equal(formatDebtDate(closedAt, 'Unknown/Zone'), formatDebtDate(closedAt));
+    assert.equal(formatDebtDate(closedAt, 'Europe/Moscow'), '28 декабря');
+    assert.equal(formatDebtDate(closedAt, 'America/New_York'), '27 декабря');
+    assert.equal(
+      formatDebtDate('2026-12-28', 'America/New_York', { year: 'numeric' }),
+      '28 декабря 2026',
     );
   });
 

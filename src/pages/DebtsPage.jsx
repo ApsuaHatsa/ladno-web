@@ -4,7 +4,7 @@ import { AppShell } from '../components/AppShell';
 import { DebtCard } from '../components/DebtCard';
 import { Button, Icon, TabSwitch } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
-import { formatDateDayMonth, formatMoney, formatSummaryMeta } from '../utils/format';
+import { formatDebtDate, formatMoney, formatSummaryMeta } from '../utils/format';
 import styles from './ShellPages.module.css';
 
 function readDirection(search) {
@@ -12,7 +12,7 @@ function readDirection(search) {
   return params.get('direction') === 'owed_to_me' ? 'owed_to_me' : 'i_owe';
 }
 
-export function DebtsPage() {
+export function DebtsPage({ timeZone }) {
   const { search, navigate } = useRouter();
   const direction = readDirection(search);
 
@@ -193,8 +193,9 @@ export function DebtsPage() {
                   <span className={styles.settingSub}>
                     {latestClosed.counterparty_name} ·{' '}
                     {formatMoney(latestClosed.initial_amount)} ·{' '}
-                    {formatDateDayMonth(
+                    {formatDebtDate(
                       latestClosed.closed_at || latestClosed.updated_at,
+                      timeZone,
                     )}
                   </span>
                 </span>

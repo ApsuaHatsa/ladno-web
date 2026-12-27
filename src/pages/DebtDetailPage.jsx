@@ -5,6 +5,7 @@ import { Button, Icon, Modal, Toggle } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
 import {
   formatDateDayMonth,
+  formatDebtCreationDate,
   formatMoney,
   getDebtStatusMeta,
   pluralizeDays,
@@ -204,7 +205,7 @@ export function DebtDetailPage({ debtId }) {
                 {debt.comment || 'Без комментария'}
               </h2>
               <p className={styles.datesLine}>
-                Создан {formatDateDayMonth(debt.created_at)}
+                Создан {formatDebtCreationDate(debt.created_at, history)}
                 {debt.due_date
                   ? ` · вернуть до ${formatDateDayMonth(debt.due_date)}`
                   : ' · без срока'}

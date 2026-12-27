@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { meApi } from './api';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationsProvider } from './context/NotificationsContext';
@@ -33,18 +33,22 @@ const GUEST_ROUTES = new Set([
 
 function AppRoutes() {
   const { isAuthenticated } = useAuth();
+  const [timeZone, setTimeZone] = useState();
   const { setTheme } = useTheme();
   const { pathname, navigate } = useRouter();
 
   useEffect(() => {
-    if (!isAuthenticated) return undefined;
+    if (!isAuthenticated) {
+      setTimeZone(undefined);
+      return;
+    }
     const controller = new AbortController();
     meApi
       .getSettings({ signal: controller.signal })
       .then((res) => {
-        if (!controller.signal.aborted && res?.theme) {
-          setTheme(res.theme);
-        }
+        if (controller.signal.aborted) return;
+        setTimeZone(res?.timezone);
+        if (res?.theme) setTheme(res.theme);
       })
       .catch(() => {});
     return () => controller.abort();
@@ -74,7 +78,7 @@ function AppRoutes() {
   }
   const closedDebtMatch = /^\/debts\/(\d+)\/closed$/.exec(pathname);
   if (closedDebtMatch) {
-    return <DebtClosedPage debtId={Number(closedDebtMatch[1])} />;
+    return <DebtClosedPage debtId={Number(closedDebtMatch[1])} timeZone={timeZone} />;
   }
   const editDebtMatch = /^\/debts\/(\d+)\/edit$/.exec(pathname);
   if (editDebtMatch) {
@@ -97,7 +101,7 @@ function AppRoutes() {
   if (pathname === '/settings' || pathname.startsWith('/settings/')) {
     return <SettingsPage />;
   }
-  return <DebtsPage />;
+  return <DebtsPage timeZone={timeZone} />;
 }
 
 export function App() {
