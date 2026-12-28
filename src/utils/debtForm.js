@@ -34,16 +34,31 @@ export function buildDebtFormInitialState(initialValues = null, initialDirection
   };
 }
 
-export function validateDebtForm(fields) {
+export function getDebtOpeningDate(createdAt, timeZone) {
+  const date = createdAt ? new Date(createdAt) : new Date();
+  try {
+    return date.toLocaleDateString('sv-SE', { timeZone });
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return date.toLocaleDateString('sv-SE');
+  }
+}
+
+export function validateDebtForm(fields, openingDate) {
   const counterpartyError = !String(fields.counterparty || '').trim()
     ? 'Укажите имя человека'
     : '';
   const amountError = parseDebtAmountError(fields.amount);
 
+  const dueDateError = fields.dueDate && fields.dueDate < openingDate
+    ? 'Дата возврата не может быть раньше даты открытия долга'
+    : '';
+
   return {
+    dueDateError,
     counterpartyError,
     amountError,
-    isValid: !counterpartyError && !amountError,
+    isValid: !counterpartyError && !amountError && !dueDateError,
   };
 }
 

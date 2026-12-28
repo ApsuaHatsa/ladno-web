@@ -6,7 +6,7 @@ import { Icon } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
 import styles from './ShellPages.module.css';
 
-export function NewDebtPage() {
+export function NewDebtPage({ timeZone }) {
   const { search, navigate } = useRouter();
   const params = new URLSearchParams(search);
   const initialDirection =
@@ -51,6 +51,7 @@ export function NewDebtPage() {
         </div>
 
         <DebtForm
+          timeZone={timeZone}
           initialDirection={initialDirection}
           submitLabel="Сохранить долг"
           submitting={submitting}
