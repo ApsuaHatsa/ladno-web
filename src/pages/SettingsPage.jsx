@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { meApi } from '../api';
 import { AppShell } from '../components/AppShell';
 import { Icon, Modal } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -8,42 +7,17 @@ import { useTheme } from '../context/ThemeContext';
 import { buildSettingsSections } from '../utils/settings';
 import styles from './SettingsPage.module.css';
 
-export function SettingsPage() {
+export function SettingsPage({ settings, loadError, reload }) {
   const { logout } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
   const { navigate } = useRouter();
 
-  const [settings, setSettings] = useState(null);
-  const [loadError, setLoadError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
   const [logoutModal, setLogoutModal] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoadError('');
-
-    meApi
-      .getSettings({ signal: controller.signal })
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        setSettings(res);
-        if (res?.theme) {
-          setTheme(res.theme);
-        }
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') {
-          setLoadError(err?.message || 'Не удалось загрузить настройки');
-        }
-      });
-
-    return () => controller.abort();
-  }, [reloadKey, setTheme]);
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -74,7 +48,7 @@ export function SettingsPage() {
             <button
               type="button"
               className={styles.retryBtn}
-              onClick={() => setReloadKey((k) => k + 1)}
+              onClick={reload}
             >
               Повторить
             </button>

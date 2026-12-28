@@ -56,14 +56,16 @@ export function calculateRepaymentPreview({ mode, amountInput, remainingAmount }
     };
   }
 
-  if (parsedCents > remainingCents) {
+  if (parsedCents >= remainingCents) {
     return {
       isValid: false,
       amountCents: parsedCents,
       remainingCents,
-      futureRemainingCents: 0,
-      exceedsRemaining: true,
-      error: 'Сумма не может превышать остаток долга',
+      futureRemainingCents: remainingCents,
+      exceedsRemaining: parsedCents > remainingCents,
+      error: parsedCents === remainingCents
+        ? 'Для полного возврата выберите «Весь долг»'
+        : 'Сумма не может превышать остаток долга',
     };
   }
 

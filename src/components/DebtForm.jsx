@@ -5,13 +5,14 @@ import {
   getDebtOpeningDate,
   validateDebtForm,
 } from '../utils/debtForm';
+import { formatRemindScheduleSubtitle } from '../utils/notificationSettings';
 import { Button, Input, TabSwitch, Textarea, Toggle } from './ui';
 import styles from './DebtForm.module.css';
 
 export function DebtForm({
   initialDirection = 'i_owe',
   initialValues = null,
-  timeZone,
+  settings,
   submitLabel = 'Сохранить долг',
   submitting = false,
   serverError = '',
@@ -36,12 +37,23 @@ export function DebtForm({
     setFormState((prev) => ({ ...prev, [field]: value }));
   }
 
+  const timeZone = settings?.timezone;
   const openingDate = getDebtOpeningDate(initialValues?.created_at, timeZone);
   const validation = validateDebtForm(formState, openingDate);
   const nameError =
     touched.name || touched.submit ? validation.counterpartyError : '';
   const amountError =
     touched.amount || touched.submit ? validation.amountError : '';
+
+  function reminderDescription() {
+    if (!dueDate) return 'Для бессрочного долга напоминания не создаются';
+    if (!settings) return 'По расписанию из настроек';
+    if (!settings.due_reminders_enabled) return 'Напоминания отключены в настройках';
+    return formatRemindScheduleSubtitle(
+      initialValues?.remind_days_before ?? settings.remind_days_before,
+      initialValues?.remind_time ?? settings.remind_time,
+    );
+  }
 
   const nameLabel =
     direction === 'i_owe' ? 'Кому я должен' : 'Кто мне должен';
@@ -131,11 +143,7 @@ export function DebtForm({
       <div className={styles.card}>
         <Toggle
           label="Напомнить о возврате"
-          description={
-            dueDate
-              ? 'За день до срока и в день возврата'
-              : 'Для бессрочного долга напоминания не создаются'
-          }
+          description={reminderDescription()}
           checked={Boolean(dueDate) && remindEnabled}
           disabled={!dueDate}
           onChange={(next) => updateField('remindEnabled', next)}

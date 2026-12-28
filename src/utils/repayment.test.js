@@ -42,6 +42,17 @@ describe('repayment helpers (ID=83)', () => {
     assert.equal(empty.futureRemainingCents, 550000);
   });
 
+  it('requires full mode for the last kopeck', () => {
+    const partial = calculateRepaymentPreview({
+      mode: 'partial', amountInput: '0,01', remainingAmount: '0.01',
+    });
+    assert.equal(partial.isValid, false);
+    assert.match(partial.error, /Весь долг/);
+    const full = calculateRepaymentPreview({ mode: 'full', remainingAmount: '0.01' });
+    assert.equal(full.isValid, true);
+    assert.equal(full.amountCents, 1);
+  });
+
   it('handles full repayment mode with zero future remaining', () => {
     const full = calculateRepaymentPreview({
       mode: 'full',
