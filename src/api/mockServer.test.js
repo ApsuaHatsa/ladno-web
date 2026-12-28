@@ -378,6 +378,23 @@ describe('ladno-web mock API layer', () => {
     );
   });
 
+  it('keeps the refreshed session if the retried request returns 404', async () => {
+    const session = await authApi.login({
+      email: 'alex@example.com',
+      password: 'Password123',
+    });
+    setStoredSession({ ...session, user: null });
+    await assert.rejects(() => debtsApi.getById(999999), (err) => err.status === 404);
+    assert.notEqual(getStoredSession().refresh_token, session.refresh_token);
+    assert.equal((await meApi.getProfile()).id, session.user.id);
+  });
+
+  it('clears the session when the refresh token is rejected', async () => {
+    setStoredSession({ access_token: 'expired', refresh_token: 'invalid' });
+    await assert.rejects(() => meApi.getProfile(), (err) => err.status === 401);
+    assert.equal(getStoredSession(), null);
+  });
+
   it('revokes the rotated refresh token when logout is retried after a 401', async () => {
     const session = await authApi.login({
       email: 'alex@example.com',

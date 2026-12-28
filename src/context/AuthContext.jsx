@@ -40,8 +40,8 @@ export function AuthProvider({ children }) {
         if (!active) return;
         const updated = { ...getStoredSession(), user: profile };
         applySession(updated);
-      } catch {
-        if (active) applySession(null);
+      } catch (err) {
+        if (active && err.status === 401 && !getStoredSession()) setSession(null);
       } finally {
         if (active) setIsReady(true);
       }

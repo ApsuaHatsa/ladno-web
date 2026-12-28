@@ -91,6 +91,9 @@ async function refreshTokens() {
           false,
         );
 
+    if (getStoredSession()?.refresh_token !== session.refresh_token) {
+      throw createApiError(401, 'session_changed', 'Сессия изменилась');
+    }
     setStoredSession(data);
     return data;
   })().finally(() => {
@@ -110,23 +113,33 @@ export async function apiRequest(
       ? handleMockRequest(method, path, requestBody, query, { signal })
       : rawFetch(method, path, requestBody, query, auth, signal);
 
+  const original = auth ? getStoredSession() : null;
   try {
     return await exec();
   } catch (err) {
-    if (err?.status === 401 && auth && path !== '/auth/refresh') {
+    if (err?.status !== 401 || !auth || path === '/auth/refresh') throw err;
+    signal?.throwIfAborted();
+
+    let session = getStoredSession();
+    if (session?.access_token === original?.access_token) {
       try {
-        const session = await refreshTokens();
-        if (path === '/auth/logout') {
-          return await exec({ refresh_token: session.refresh_token });
+        session = await refreshTokens();
+      } catch (refreshError) {
+        if (refreshError.status === 401 &&
+            getStoredSession()?.refresh_token === original?.refresh_token) {
+          clearStoredSession();
+          if (onSessionLost) onSessionLost();
         }
-        return await exec();
-      } catch {
-        clearStoredSession();
-        if (onSessionLost) onSessionLost();
-        throw err;
+        throw refreshError;
       }
+    } else if (!session || session.user?.id !== original?.user?.id) {
+      throw err;
     }
-    throw err;
+
+    signal?.throwIfAborted();
+    if (getStoredSession()?.access_token !== session.access_token) throw err;
+    const retryBody = path === '/auth/logout' ? { refresh_token: session.refresh_token } : body;
+    return exec(retryBody);
   }
 }
 
