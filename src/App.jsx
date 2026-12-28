@@ -20,7 +20,7 @@ import { RepayDebtPage } from './pages/RepayDebtPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { SettingsSectionPage } from './pages/SettingsSectionPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 
 const GUEST_ROUTES = new Set([
@@ -99,7 +99,7 @@ function AccountRoutes() {
     return <DebtDetailPage timeZone={timeZone} debtId={Number(debtDetailMatch[1])} />;
   }
   if (pathname === '/notifications') return <NotificationsPage timeZone={timeZone} />;
-  if (pathname === '/settings/profile') return <SettingsSectionPage section="profile" />;
+  if (pathname === '/settings/profile') return <ProfilePage />;
   if (pathname === '/settings/password') return <ChangePasswordPage />;
   if (pathname === '/settings/notifications') {
     return (
@@ -121,7 +121,6 @@ function AccountRoutes() {
       />
     );
   }
-  if (pathname === '/settings/data') return <SettingsSectionPage section="data" />;
   if (pathname === '/settings' || pathname.startsWith('/settings/')) {
     return <SettingsPage settings={settings} loadError={loadError} reload={reload} />;
   }

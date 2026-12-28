@@ -37,11 +37,5 @@ export function buildSettingsSections({ theme, settings = null } = {}) {
       title: 'Оформление',
       subtitle: formatThemeSubtitle(theme),
     },
-    {
-      id: 'data',
-      path: '/settings/data',
-      title: 'Данные и резервная копия',
-      subtitle: 'Экспорт / импорт записей · CSV',
-    },
   ];
 }
