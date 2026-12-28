@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import {
+  SESSION_KEY,
   authApi,
   clearStoredSession,
   debtsApi,
@@ -76,12 +77,37 @@ describe('ladno-web mock API layer', () => {
     assert.equal(closedList.total, 1);
 
     const notifs = await notificationsApi.getList();
-    assert.equal(notifs.unread_count, 2);
+    assert.equal(notifs.unread_count, 3);
+    const event = notifs.items.find((item) => item.debt_id === created.id);
+    assert.equal(event.event_type, 'repayment_recorded');
+    assert.equal(event.is_read, false);
+    await assert.rejects(
+      debtsApi.recordRepayment(created.id, { mode: 'partial', amount: '1000.25' }),
+      { code: 'invalid_repayment_amount' },
+    );
+    await debtsApi.recordRepayment(created.id, { mode: 'full' });
+    assert.equal((await notificationsApi.getList()).unread_count, 4);
+    assert.equal((await debtsApi.getHistory(created.id)).items.length, 3);
     const readRes = await notificationsApi.markRead({ mark_all: true });
     assert.equal(readRes.unread_count, 0);
 
     const settings = await meApi.updateSettings({ theme: 'dark' });
     assert.equal(settings.theme, 'dark');
+  });
+
+  it('blocks a stale form before the storage event and accepts same-owner rotation', async () => {
+    const session = await authApi.login({ email: 'alex@example.com', password: 'Password123' });
+    setStoredSession(session);
+    storage.setItem(SESSION_KEY, JSON.stringify(await authApi.refresh(session.refresh_token)));
+    assert.equal((await meApi.getProfile()).id, session.user.id);
+
+    const other = await authApi.login({ email: 'empty@example.com', password: 'Password123' });
+    storage.setItem(SESSION_KEY, JSON.stringify(other));
+    await assert.rejects(
+      debtsApi.create({ direction: 'i_owe', counterparty_name: 'Анна', amount: '100' }),
+      { code: 'session_changed' },
+    );
+    assert.equal(getStoredSession().user.id, other.user.id);
   });
 
   it('never stores newly registered user passwords in localStorage', async () => {

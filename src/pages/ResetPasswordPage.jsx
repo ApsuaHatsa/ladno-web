@@ -136,7 +136,7 @@ export function ResetPasswordPage() {
           )}
 
           <Button type="submit" variant="primary" loading={submitting}>
-            Сохранить пароль
+            Сохранить и войти
           </Button>
 
           {(tokenExpired || !token) && (

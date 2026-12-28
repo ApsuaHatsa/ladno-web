@@ -1,4 +1,4 @@
-import { DEFAULT_MOCK_DELAY_MS, getStoredSession } from './config.js';
+import { DEFAULT_MOCK_DELAY_MS, getStoredSession, sessionOwnerChanged } from './config.js';
 import { createApiError } from './errors.js';
 import { createDefaultSettings, createInitialMockState } from './fixtures.js';
 
@@ -654,11 +654,11 @@ function handleDebtsRoute(method, path, body, query, state, userId) {
     const amountCents =
       mode === 'full' ? remainingCents : parseCents(body?.amount);
 
-    if (amountCents === null || amountCents <= 0 || amountCents > remainingCents) {
+    if (mode === 'partial' && (amountCents === null || amountCents <= 0 || amountCents >= remainingCents)) {
       throw createApiError(
         400,
         'invalid_repayment_amount',
-        'Сумма возврата должна быть больше 0 и не превышать остаток',
+        'Сумма частичного возврата должна быть больше нуля и меньше остатка',
       );
     }
 
@@ -689,6 +689,19 @@ function handleDebtsRoute(method, path, body, query, state, userId) {
     state.debts[idx] = updatedDebt;
     state.repayments = state.repayments || [];
     state.repayments.push(repayment);
+    state.notifications.unshift({
+      id: ++state.nextId,
+      user_id: userId,
+      debt_id: debtId,
+      event_type: 'repayment_recorded',
+      title: `Записан возврат · ${debt.counterparty_name}`,
+      body: isClosed
+        ? `Возвращено ${repayment.amount} ₽. Долг закрыт.`
+        : `Возвращено ${repayment.amount} ₽. Осталось ${updatedDebt.remaining_amount} ₽.`,
+      is_read: false,
+      read_at: null,
+      created_at: now,
+    });
     saveState(state);
 
     return {
@@ -884,6 +897,9 @@ export async function handleMockRequest(
       : mockConfig.delayMs;
 
   await wait(effectiveDelay, options.signal);
+  if (sessionOwnerChanged()) {
+    throw createApiError(401, 'session_changed', 'Аккаунт изменился. Откройте страницу заново.');
+  }
 
   if (mockConfig.scenario === 'error') {
     throw createApiError(
