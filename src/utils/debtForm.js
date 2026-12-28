@@ -1,3 +1,5 @@
+import { calendarDate } from './format.js';
+
 export function normalizeAmountInput(rawAmount) {
   return String(rawAmount ?? '')
     .trim()
@@ -35,13 +37,7 @@ export function buildDebtFormInitialState(initialValues = null, initialDirection
 }
 
 export function getDebtOpeningDate(createdAt, timeZone) {
-  const date = createdAt ? new Date(createdAt) : new Date();
-  try {
-    return date.toLocaleDateString('sv-SE', { timeZone });
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
-    return date.toLocaleDateString('sv-SE');
-  }
+  return calendarDate(createdAt ? new Date(createdAt) : new Date(), timeZone);
 }
 
 export function validateDebtForm(fields, openingDate) {

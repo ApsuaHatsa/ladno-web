@@ -71,10 +71,10 @@ function AppRoutes() {
   }
 
   if (pathname === '/debts/new') return <NewDebtPage timeZone={timeZone} />;
-  if (pathname === '/debts/search') return <SearchPage />;
+  if (pathname === '/debts/search') return <SearchPage timeZone={timeZone} />;
   const repayDebtMatch = /^\/debts\/(\d+)\/repay$/.exec(pathname);
   if (repayDebtMatch) {
-    return <RepayDebtPage debtId={Number(repayDebtMatch[1])} />;
+    return <RepayDebtPage timeZone={timeZone} debtId={Number(repayDebtMatch[1])} />;
   }
   const closedDebtMatch = /^\/debts\/(\d+)\/closed$/.exec(pathname);
   if (closedDebtMatch) {
@@ -86,9 +86,9 @@ function AppRoutes() {
   }
   const debtDetailMatch = /^\/debts\/(\d+)$/.exec(pathname);
   if (debtDetailMatch) {
-    return <DebtDetailPage debtId={Number(debtDetailMatch[1])} />;
+    return <DebtDetailPage timeZone={timeZone} debtId={Number(debtDetailMatch[1])} />;
   }
-  if (pathname === '/notifications') return <NotificationsPage />;
+  if (pathname === '/notifications') return <NotificationsPage timeZone={timeZone} />;
   if (pathname === '/settings/profile') return <SettingsSectionPage section="profile" />;
   if (pathname === '/settings/password') return <ChangePasswordPage />;
   if (pathname === '/settings/notifications') {

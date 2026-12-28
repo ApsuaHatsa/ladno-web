@@ -1,10 +1,3 @@
-export function getTodayIsoDate(refDate = new Date()) {
-  const year = refDate.getFullYear();
-  const month = String(refDate.getMonth() + 1).padStart(2, '0');
-  const day = String(refDate.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 export function parseAmountCents(raw) {
   const normalized = String(raw ?? '')
     .trim()

@@ -13,6 +13,14 @@ import {
 } from './format.js';
 
 describe('debt formatting and status helpers', () => {
+  it('uses the owner calendar for deadlines and pluralizes overdue counts', () => {
+    const now = new Date('2026-12-27T21:00:00Z');
+    const debt = { status: 'active', due_date: '2026-12-28' };
+    assert.match(getDebtStatusMeta(debt, now, 'Europe/Moscow').text, /сегодня/);
+    assert.match(getDebtStatusMeta(debt, now, 'UTC').text, /завтра/);
+    assert.equal(formatSummaryMeta({ active_count: 2, overdue_count: 2 }), '2 открытых · 2 просрочены');
+  });
+
   it('formats rubles, due dates and summary counts cleanly', () => {
     assert.equal(formatMoney('3400.00'), '3\u00a0400 ₽');
     assert.equal(formatMoney('500.25'), '500,25 ₽');

@@ -4,13 +4,11 @@ import {
   calculateRepaymentPreview,
   formatCentsForInput,
   formatCentsToApi,
-  getTodayIsoDate,
   parseAmountCents,
 } from './repayment.js';
 
 describe('repayment helpers (ID=83)', () => {
-  it('formats local date and parses money safely in cents', () => {
-    assert.equal(getTodayIsoDate(new Date(2026, 11, 1)), '2026-12-01');
+  it('parses money safely in cents', () => {
     assert.equal(parseAmountCents('2 500,50'), 250050);
     assert.equal(parseAmountCents('-10'), null);
     assert.equal(formatCentsToApi(250050), '2500.50');

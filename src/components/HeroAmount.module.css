@@ -1,0 +1,11 @@
+.amount {
+  container-type: inline-size;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.amount span {
+  font-size: clamp(16px, calc(160cqi / var(--length)), 1em);
+  vertical-align: middle;
+}

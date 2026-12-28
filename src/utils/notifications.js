@@ -1,4 +1,4 @@
-import { formatDateDayMonth, pluralizeRu } from './format.js';
+import { calendarDate, formatDateDayMonth, pluralizeRu } from './format.js';
 
 const EVENT_TYPE_LABELS = {
   overdue: 'просроченный долг',
@@ -7,30 +7,11 @@ const EVENT_TYPE_LABELS = {
   repayment_recorded: 'возврат записан',
 };
 
-function toLocalDateKey(isoTimestamp) {
-  if (!isoTimestamp) return '';
-  const dt = new Date(isoTimestamp);
-  if (Number.isNaN(dt.getTime())) return String(isoTimestamp).slice(0, 10);
-  const year = dt.getFullYear();
-  const month = String(dt.getMonth() + 1).padStart(2, '0');
-  const day = String(dt.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function getRelativeDayKeys(referenceDate = new Date()) {
-  const today = new Date(
-    referenceDate.getFullYear(),
-    referenceDate.getMonth(),
-    referenceDate.getDate(),
-  );
-  const yesterday = new Date(today.getTime() - 86_400_000);
-  const fmt = (dt) => {
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, '0');
-    const d = String(dt.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  };
-  return { todayKey: fmt(today), yesterdayKey: fmt(yesterday) };
+function getRelativeDayKeys(referenceDate, timeZone) {
+  const todayKey = calendarDate(referenceDate, timeZone);
+  const yesterday = new Date(todayKey);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  return { todayKey, yesterdayKey: yesterday.toISOString().slice(0, 10) };
 }
 
 function pluralizeNewEvents(count) {
@@ -41,18 +22,23 @@ function pluralizeNewEvents(count) {
   return pluralizeRu(n, 'новое', 'новых', 'новых');
 }
 
-export function formatNotificationMeta(item, referenceDate = new Date()) {
+export function formatNotificationMeta(item, referenceDate = new Date(), timeZone) {
   const dt = new Date(item?.created_at || '');
-  const { todayKey } = getRelativeDayKeys(referenceDate);
-  const dateKey = toLocalDateKey(item?.created_at);
+  const { todayKey } = getRelativeDayKeys(referenceDate, timeZone);
 
   if (Number.isNaN(dt.getTime())) {
     return EVENT_TYPE_LABELS[item?.event_type] || '';
   }
 
-  const hh = String(dt.getHours()).padStart(2, '0');
-  const mm = String(dt.getMinutes()).padStart(2, '0');
-  const timeText = `${hh}:${mm}`;
+  const dateKey = calendarDate(dt, timeZone);
+  const options = { hour: '2-digit', minute: '2-digit' };
+  let timeText;
+  try {
+    timeText = dt.toLocaleTimeString('ru-RU', { ...options, timeZone });
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    timeText = dt.toLocaleTimeString('ru-RU', options);
+  }
 
   if (dateKey === todayKey) {
     const label = EVENT_TYPE_LABELS[item?.event_type];
@@ -62,13 +48,14 @@ export function formatNotificationMeta(item, referenceDate = new Date()) {
   return `${formatDateDayMonth(dateKey)}, ${timeText}`;
 }
 
-export function groupNotificationsByDate(items, referenceDate = new Date()) {
-  const { todayKey, yesterdayKey } = getRelativeDayKeys(referenceDate);
+export function groupNotificationsByDate(items, referenceDate = new Date(), timeZone) {
+  const { todayKey, yesterdayKey } = getRelativeDayKeys(referenceDate, timeZone);
   const groups = [];
   const byKey = new Map();
 
   for (const item of items || []) {
-    const dateKey = toLocalDateKey(item?.created_at) || 'unknown';
+    const date = new Date(item?.created_at || '');
+    const dateKey = Number.isNaN(date.getTime()) ? 'unknown' : calendarDate(date, timeZone);
     let group = byKey.get(dateKey);
     if (!group) {
       group = { dateKey, items: [], unreadCount: 0 };

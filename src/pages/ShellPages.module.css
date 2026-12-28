@@ -13,6 +13,7 @@
 }
 
 .hero {
+  overflow-wrap: anywhere;
   background-color: var(--hero-bg);
   color: var(--hero-text);
   border: 1px solid var(--hero-border);
@@ -25,6 +26,11 @@
   gap: 16px;
 }
 
+.heroContent {
+  min-width: 0;
+  flex: 1;
+}
+
 .heroLabel {
   font-size: 13px;
   line-height: 1.3;
@@ -33,8 +39,6 @@
 .heroAmount {
   font-size: 34px;
   line-height: 1.3;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
   margin: 0;
 }
 

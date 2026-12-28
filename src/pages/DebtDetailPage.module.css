@@ -49,6 +49,7 @@
 }
 
 .hero {
+  overflow-wrap: anywhere;
   background-color: var(--hero-bg);
   color: var(--hero-text);
   border: 1px solid var(--hero-border);
@@ -76,8 +77,6 @@
 .heroAmount {
   font-size: 38px;
   line-height: 1.15;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .heroInitial {

@@ -3,17 +3,16 @@ import { debtsApi } from '../api';
 import { AppShell } from '../components/AppShell';
 import { Button, Icon, Input, TabSwitch } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
-import { formatMoney } from '../utils/format';
+import { calendarDate, formatMoney } from '../utils/format';
 import {
   calculateRepaymentPreview,
   formatCentsForInput,
   formatCentsToApi,
-  getTodayIsoDate,
   parseAmountCents,
 } from '../utils/repayment';
 import styles from './RepayDebtPage.module.css';
 
-export function RepayDebtPage({ debtId }) {
+export function RepayDebtPage({ debtId, timeZone }) {
   const { navigate } = useRouter();
   const amountInputId = useId();
 
@@ -23,7 +22,8 @@ export function RepayDebtPage({ debtId }) {
 
   const [mode, setMode] = useState('partial');
   const [partialAmount, setPartialAmount] = useState('');
-  const [repaymentDate, setRepaymentDate] = useState(() => getTodayIsoDate());
+  const [selectedDate, setRepaymentDate] = useState(null);
+  const repaymentDate = selectedDate ?? calendarDate(new Date(), timeZone);
   const [note, setNote] = useState('');
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
