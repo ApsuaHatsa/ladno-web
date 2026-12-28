@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildDebtFormInitialState,
   buildDebtPayload,
+  getDebtOpeningDate,
   validateDebtForm,
 } from './debtForm.js';
 
@@ -92,5 +93,26 @@ describe('debt form helpers (ID=73)', () => {
       comment: null,
       remind_enabled: false,
     });
+  });
+});
+
+describe('debt due date (ID=104)', () => {
+  const fields = { counterparty: 'Анна', amount: '100' };
+
+  it('uses the owner’s calendar for the opening date', () => {
+    const createdAt = '2026-12-27T21:00:00Z';
+    assert.equal(getDebtOpeningDate(createdAt, 'Europe/Moscow'), '2026-12-28');
+    assert.equal(getDebtOpeningDate(createdAt, 'UTC'), '2026-12-27');
+  });
+
+  it('rejects a date before opening and allows the opening day, later dates or no deadline', () => {
+    const validate = (dueDate) => validateDebtForm({ ...fields, dueDate }, '2026-12-28');
+    for (const date of ['1990-01-01', '2026-12-27']) {
+      assert.equal(validate(date).isValid, false);
+      assert.ok(validate(date).dueDateError);
+    }
+    for (const date of ['2026-12-28', '2027-01-01', '']) {
+      assert.equal(validate(date).isValid, true);
+    }
   });
 });

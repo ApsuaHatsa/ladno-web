@@ -70,7 +70,7 @@ function AppRoutes() {
     return <LoginPage />;
   }
 
-  if (pathname === '/debts/new') return <NewDebtPage />;
+  if (pathname === '/debts/new') return <NewDebtPage timeZone={timeZone} />;
   if (pathname === '/debts/search') return <SearchPage />;
   const repayDebtMatch = /^\/debts\/(\d+)\/repay$/.exec(pathname);
   if (repayDebtMatch) {
@@ -82,7 +82,7 @@ function AppRoutes() {
   }
   const editDebtMatch = /^\/debts\/(\d+)\/edit$/.exec(pathname);
   if (editDebtMatch) {
-    return <EditDebtPage debtId={Number(editDebtMatch[1])} />;
+    return <EditDebtPage debtId={Number(editDebtMatch[1])} timeZone={timeZone} />;
   }
   const debtDetailMatch = /^\/debts\/(\d+)$/.exec(pathname);
   if (debtDetailMatch) {

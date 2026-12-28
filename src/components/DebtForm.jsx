@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   buildDebtFormInitialState,
   buildDebtPayload,
+  getDebtOpeningDate,
   validateDebtForm,
 } from '../utils/debtForm';
 import { Button, Input, TabSwitch, Textarea, Toggle } from './ui';
@@ -10,6 +11,7 @@ import styles from './DebtForm.module.css';
 export function DebtForm({
   initialDirection = 'i_owe',
   initialValues = null,
+  timeZone,
   submitLabel = 'Сохранить долг',
   submitting = false,
   serverError = '',
@@ -34,7 +36,8 @@ export function DebtForm({
     setFormState((prev) => ({ ...prev, [field]: value }));
   }
 
-  const validation = validateDebtForm(formState);
+  const openingDate = getDebtOpeningDate(initialValues?.created_at, timeZone);
+  const validation = validateDebtForm(formState, openingDate);
   const nameError =
     touched.name || touched.submit ? validation.counterpartyError : '';
   const amountError =
@@ -48,7 +51,8 @@ export function DebtForm({
   function handleSubmit(e) {
     e.preventDefault();
     setTouched({ name: true, amount: true, submit: true });
-    if (!validation.isValid) return;
+    const currentOpeningDate = getDebtOpeningDate(initialValues?.created_at, timeZone);
+    if (!validateDebtForm(formState, currentOpeningDate).isValid) return;
 
     onSubmit(buildDebtPayload(formState));
   }
@@ -96,6 +100,8 @@ export function DebtForm({
           name="due_date"
           label="Дата возврата"
           type="date"
+          min={openingDate}
+          error={validation.dueDateError}
           value={dueDate}
           onChange={(e) => updateField('dueDate', e.target.value)}
           hint="Оставьте пустым для бессрочного долга"
