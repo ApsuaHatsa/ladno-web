@@ -1,3 +1,5 @@
+import { calendarDate } from './format.js';
+
 export function normalizeAmountInput(rawAmount) {
   return String(rawAmount ?? '')
     .trim()
@@ -11,6 +13,7 @@ export function parseDebtAmountError(rawAmount) {
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
     return 'Введите положительное число, например 2500 или 1500.50';
   }
+  if (Number(normalized) >= 1e10) return 'Максимальная сумма 9 999 999 999,99 ₽';
   if (Number(normalized) <= 0) {
     return 'Сумма должна быть больше 0';
   }
@@ -35,13 +38,7 @@ export function buildDebtFormInitialState(initialValues = null, initialDirection
 }
 
 export function getDebtOpeningDate(createdAt, timeZone) {
-  const date = createdAt ? new Date(createdAt) : new Date();
-  try {
-    return date.toLocaleDateString('sv-SE', { timeZone });
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
-    return date.toLocaleDateString('sv-SE');
-  }
+  return calendarDate(createdAt ? new Date(createdAt) : new Date(), timeZone);
 }
 
 export function validateDebtForm(fields, openingDate) {

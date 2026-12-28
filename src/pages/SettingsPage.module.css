@@ -197,10 +197,3 @@
   color: var(--text);
   text-align: right;
 }
-
-.helperText {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--muted);
-}

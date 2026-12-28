@@ -1,8 +1,8 @@
 import { formatDueDate, formatMoney, getDebtStatusMeta } from '../utils/format';
 import styles from './DebtCard.module.css';
 
-export function DebtCard({ debt, onClick }) {
-  const statusMeta = getDebtStatusMeta(debt);
+export function DebtCard({ debt, onClick, timeZone }) {
+  const statusMeta = getDebtStatusMeta(debt, new Date(), timeZone);
   const Tag = onClick ? 'button' : 'article';
   const showInitialHint =
     statusMeta.hasPartial && debt.initial_amount !== debt.remaining_amount;

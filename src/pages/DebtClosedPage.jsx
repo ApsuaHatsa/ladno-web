@@ -7,34 +7,60 @@ import { formatDebtDate, formatMoney } from '../utils/format';
 import styles from './DebtClosedPage.module.css';
 
 export function DebtClosedPage({ debtId, timeZone }) {
-  const { search, navigate } = useRouter();
-  const params = new URLSearchParams(search);
-  const paramAmount = params.get('amount') || '';
-  const paramDate = params.get('date') || '';
-
+  const { navigate } = useRouter();
   const [debt, setDebt] = useState(null);
+  const [lastPayment, setLastPayment] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [debtId]);
-
-  useEffect(() => {
     const controller = new AbortController();
-    debtsApi
-      .getById(debtId, { signal: controller.signal })
-      .then((res) => {
-        if (!controller.signal.aborted) setDebt(res);
-      })
-      .catch(() => {});
+    const { signal } = controller;
 
+    async function load() {
+      const current = await debtsApi.getById(debtId, { signal });
+      if (signal.aborted) return;
+      if (current.status !== 'closed') {
+        navigate(`/debts/${debtId}`, { replace: true });
+        return;
+      }
+      const history = await debtsApi.getHistory(debtId, { signal });
+      if (signal.aborted) return;
+      setLastPayment(history.items.find((item) => item.kind === 'repayment'));
+      setDebt(current);
+    }
+
+    load().catch((err) => {
+      if (!signal.aborted) {
+        setError(err.status === 404 ? 'Долг не найден' : 'Не удалось проверить закрытие долга');
+      }
+    });
     return () => controller.abort();
-  }, [debtId]);
+  }, [debtId, navigate]);
 
-  const returnedAmount = paramAmount || debt?.initial_amount || '0';
-  const closedDate = paramDate || debt?.closed_at || '';
-  const direction = debt?.direction === 'owed_to_me' ? 'owed_to_me' : 'i_owe';
+  if (!debt) {
+    return (
+      <AppShell headerTitle="Возврат долга">
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <Button onClick={() => navigate('/debts')}>К списку долгов</Button>
+          </>
+        ) : (
+          <p role="status">Загрузка долга...</p>
+        )}
+      </AppShell>
+    );
+  }
 
-  const metaParts = [debt?.comment, formatDebtDate(closedDate, timeZone, { year: 'numeric' })].filter(Boolean);
+  const returnedAmount = lastPayment?.amount ?? debt.repaid_amount;
+  const closedDate = lastPayment?.event_date ?? debt.closed_at;
+  const direction = debt.direction === 'owed_to_me' ? 'owed_to_me' : 'i_owe';
+
+  const metaParts = [
+    debt.comment,
+    formatDebtDate(closedDate, timeZone, { year: 'numeric' }),
+  ].filter(Boolean);
 
   return (
     <AppShell headerTitle="Всё в ладу">
@@ -49,7 +75,7 @@ export function DebtClosedPage({ debtId, timeZone }) {
           </div>
           <h2 className={styles.heroTitle}>Долг закрыт</h2>
           <p className={styles.heroSub}>
-            {debt?.counterparty_name
+            {debt.counterparty_name
               ? `Все расчёты завершены (${debt.counterparty_name})`
               : 'Все расчёты завершены'}
           </p>

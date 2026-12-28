@@ -20,7 +20,7 @@ import { RepayDebtPage } from './pages/RepayDebtPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { SettingsSectionPage } from './pages/SettingsSectionPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 
 const GUEST_ROUTES = new Set([
@@ -33,26 +33,7 @@ const GUEST_ROUTES = new Set([
 
 function AppRoutes() {
   const { isAuthenticated } = useAuth();
-  const [timeZone, setTimeZone] = useState();
-  const { setTheme } = useTheme();
   const { pathname, navigate } = useRouter();
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setTimeZone(undefined);
-      return;
-    }
-    const controller = new AbortController();
-    meApi
-      .getSettings({ signal: controller.signal })
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        setTimeZone(res?.timezone);
-        if (res?.theme) setTheme(res.theme);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [isAuthenticated, setTheme]);
 
   useEffect(() => {
     if (!isAuthenticated && !GUEST_ROUTES.has(pathname)) {
@@ -70,36 +51,78 @@ function AppRoutes() {
     return <LoginPage />;
   }
 
-  if (pathname === '/debts/new') return <NewDebtPage timeZone={timeZone} />;
-  if (pathname === '/debts/search') return <SearchPage />;
+  return <AccountRoutes />;
+}
+
+function AccountRoutes() {
+  const { pathname } = useRouter();
+  const { setTheme } = useTheme();
+  const [settings, setSettings] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
+  const timeZone = settings?.timezone;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadError('');
+    meApi.getSettings({ signal: controller.signal })
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        setSettings(res);
+        if (res.theme) setTheme(res.theme);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setLoadError(err.message || 'Не удалось загрузить настройки');
+        }
+      });
+    return () => controller.abort();
+  }, [reloadKey, setTheme]);
+
+  if (pathname === '/debts/new') return <NewDebtPage settings={settings} />;
+  if (pathname === '/debts/search') return <SearchPage timeZone={timeZone} />;
   const repayDebtMatch = /^\/debts\/(\d+)\/repay$/.exec(pathname);
   if (repayDebtMatch) {
-    return <RepayDebtPage debtId={Number(repayDebtMatch[1])} />;
+    return <RepayDebtPage timeZone={timeZone} debtId={Number(repayDebtMatch[1])} />;
   }
   const closedDebtMatch = /^\/debts\/(\d+)\/closed$/.exec(pathname);
   if (closedDebtMatch) {
-    return <DebtClosedPage debtId={Number(closedDebtMatch[1])} timeZone={timeZone} />;
+    return <DebtClosedPage key={pathname} debtId={Number(closedDebtMatch[1])} timeZone={timeZone} />;
   }
   const editDebtMatch = /^\/debts\/(\d+)\/edit$/.exec(pathname);
   if (editDebtMatch) {
-    return <EditDebtPage debtId={Number(editDebtMatch[1])} timeZone={timeZone} />;
+    return <EditDebtPage debtId={Number(editDebtMatch[1])} settings={settings} />;
   }
   const debtDetailMatch = /^\/debts\/(\d+)$/.exec(pathname);
   if (debtDetailMatch) {
-    return <DebtDetailPage debtId={Number(debtDetailMatch[1])} />;
+    return <DebtDetailPage timeZone={timeZone} debtId={Number(debtDetailMatch[1])} />;
   }
-  if (pathname === '/notifications') return <NotificationsPage />;
-  if (pathname === '/settings/profile') return <SettingsSectionPage section="profile" />;
+  if (pathname === '/notifications') return <NotificationsPage timeZone={timeZone} />;
+  if (pathname === '/settings/profile') return <ProfilePage />;
   if (pathname === '/settings/password') return <ChangePasswordPage />;
   if (pathname === '/settings/notifications') {
-    return <NotificationSettingsPage />;
+    return (
+      <NotificationSettingsPage
+        settings={settings}
+        setSettings={setSettings}
+        loadError={loadError}
+        reload={reload}
+      />
+    );
   }
   if (pathname === '/settings/appearance') {
-    return <AppearancePage />;
+    return (
+      <AppearancePage
+        settings={settings}
+        setSettings={setSettings}
+        loadError={loadError}
+        reload={reload}
+      />
+    );
   }
-  if (pathname === '/settings/data') return <SettingsSectionPage section="data" />;
   if (pathname === '/settings' || pathname.startsWith('/settings/')) {
-    return <SettingsPage />;
+    return <SettingsPage settings={settings} loadError={loadError} reload={reload} />;
   }
   return <DebtsPage timeZone={timeZone} />;
 }

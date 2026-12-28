@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { debtsApi } from '../api';
+import { LoadMore } from '../components/LoadMore';
+import { HeroAmount } from '../components/HeroAmount';
 import { AppShell } from '../components/AppShell';
 import { DebtCard } from '../components/DebtCard';
 import { Button, Icon, TabSwitch } from '../components/ui';
@@ -18,6 +20,9 @@ export function DebtsPage({ timeZone }) {
 
   const [summary, setSummary] = useState(null);
   const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [closedTotal, setClosedTotal] = useState(0);
+  const [closedError, setClosedError] = useState('');
   const [closedItems, setClosedItems] = useState([]);
   const [latestClosed, setLatestClosed] = useState(null);
   const [closedOpen, setClosedOpen] = useState(false);
@@ -42,6 +47,7 @@ export function DebtsPage({ timeZone }) {
         setSummary(sumRes);
         const activeItems = listRes.items || [];
         setItems(activeItems);
+        setTotal(listRes.total);
 
         if (activeItems.length === 0 && (sumRes?.closed_count || 0) > 0) {
           debtsApi
@@ -73,14 +79,19 @@ export function DebtsPage({ timeZone }) {
     if (!closedOpen) return;
     const controller = new AbortController();
     setClosedLoading(true);
+    setClosedError('');
 
     debtsApi
       .getList({ direction, state: 'closed' }, { signal: controller.signal })
       .then((res) => {
-        if (!controller.signal.aborted) setClosedItems(res.items || []);
+        if (controller.signal.aborted) return;
+        setClosedItems(res.items || []);
+        setClosedTotal(res.total);
       })
       .catch((err) => {
-        if (!controller.signal.aborted && err?.name !== 'AbortError') setClosedItems([]);
+        if (!controller.signal.aborted) {
+          setClosedError(err.message || 'Не удалось загрузить закрытые долги');
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setClosedLoading(false);
@@ -117,12 +128,12 @@ export function DebtsPage({ timeZone }) {
       <div className={styles.stack}>
         {showSummary && (
           <section className={styles.hero} aria-label="Сводка">
-            <div>
+            <div className={styles.heroContent}>
               <div className={styles.heroLabel}>
                 {direction === 'i_owe' ? 'Всего я должен' : 'Всего мне должны'}
               </div>
               <div className={styles.heroAmount}>
-                {formatMoney(summary.total_remaining)}
+                <HeroAmount amount={summary.total_remaining} />
               </div>
               <div className={styles.heroMeta}>
                 {formatSummaryMeta(summary)}
@@ -215,11 +226,24 @@ export function DebtsPage({ timeZone }) {
           !error &&
           items.map((debt) => (
             <DebtCard
+              timeZone={timeZone}
               key={debt.id}
               debt={debt}
               onClick={(item) => navigate(`/debts/${item.id}`)}
             />
           ))}
+
+        {showSummary && items.length < total && (
+          <LoadMore
+            load={(signal) => debtsApi.getList(
+              { direction, state: 'active', offset: items.length }, { signal },
+            )}
+            onPage={(page) => {
+              setItems((prev) => [...prev, ...page.items]);
+              setTotal(page.total);
+            }}
+          />
+        )}
 
         {showSummary && (
           <section className={styles.accordion} aria-label="Закрытые долги">
@@ -240,21 +264,34 @@ export function DebtsPage({ timeZone }) {
                 {closedLoading && (
                   <div className={styles.card}>Загрузка закрытых долгов...</div>
                 )}
-                {!closedLoading && closedItems.length === 0 && (
+                {closedError && <span role="alert">{closedError}</span>}
+                {!closedLoading && !closedError && closedItems.length === 0 && (
                   <div className={styles.card}>
                     <span className={styles.muted}>
                       Закрытых долгов по этому направлению пока нет.
                     </span>
                   </div>
                 )}
-                {!closedLoading &&
+                {!closedLoading && !closedError &&
                   closedItems.map((debt) => (
                     <DebtCard
+                      timeZone={timeZone}
                       key={debt.id}
                       debt={debt}
                       onClick={(item) => navigate(`/debts/${item.id}`)}
                     />
                   ))}
+                {!closedLoading && !closedError && closedItems.length < closedTotal && (
+                  <LoadMore
+                    load={(signal) => debtsApi.getList(
+                      { direction, state: 'closed', offset: closedItems.length }, { signal },
+                    )}
+                    onPage={(page) => {
+                      setClosedItems((prev) => [...prev, ...page.items]);
+                      setClosedTotal(page.total);
+                    }}
+                  />
+                )}
               </div>
             )}
           </section>

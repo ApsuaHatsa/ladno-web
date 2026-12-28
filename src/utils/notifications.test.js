@@ -6,6 +6,14 @@ import {
 } from './notifications.js';
 
 describe('notifications helpers (ID=42)', () => {
+  it('uses the owner calendar for the day and time at midnight', () => {
+    const now = new Date('2026-12-27T21:15:00Z');
+    const event = { created_at: '2026-12-27T20:45:00Z', is_read: true };
+    const zone = 'Europe/Moscow';
+    assert.equal(groupNotificationsByDate([event], now, zone)[0].label, 'Вчера');
+    assert.equal(formatNotificationMeta(event, now, zone), '27 декабря, 23:45');
+  });
+
   it('groups notifications by Today, Yesterday and older dates with unread count', () => {
     const ref = new Date(2026, 11, 11, 15, 0);
     const items = [

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { debtsApi } from '../api';
+import { HeroAmount } from '../components/HeroAmount';
 import { AppShell } from '../components/AppShell';
 import { Button, Icon, Modal, Toggle } from '../components/ui';
+import { useNotifications } from '../context/NotificationsContext';
 import { useRouter } from '../context/RouterContext';
 import {
   formatDateDayMonth,
@@ -12,7 +14,7 @@ import {
 } from '../utils/format';
 import styles from './DebtDetailPage.module.css';
 
-function getHeroStatusText(debt) {
+function getHeroStatusText(debt, timeZone) {
   if (debt.status === 'overdue') {
     const days = Math.max(1, Number(debt.overdue_days || 1));
     return `Просрочен на ${pluralizeDays(days)}`;
@@ -20,7 +22,7 @@ function getHeroStatusText(debt) {
   if (debt.status === 'closed') {
     return 'Долг закрыт';
   }
-  return getDebtStatusMeta(debt).text;
+  return getDebtStatusMeta(debt, new Date(), timeZone).text;
 }
 
 function formatHistorySubtitle(item) {
@@ -33,8 +35,9 @@ function formatHistorySubtitle(item) {
   return base;
 }
 
-export function DebtDetailPage({ debtId }) {
+export function DebtDetailPage({ debtId, timeZone }) {
   const { navigate } = useRouter();
+  const { refreshUnreadCount } = useNotifications();
 
   const [debt, setDebt] = useState(null);
   const [history, setHistory] = useState([]);
@@ -64,6 +67,7 @@ export function DebtDetailPage({ debtId }) {
       debtsApi.getHistory(debtId, { signal: controller.signal }),
     ])
       .then(([debtRes, historyRes]) => {
+        if (controller.signal.aborted) return;
         setDebt(debtRes);
         setHistory(historyRes.items || []);
         setRemindDraft(Boolean(debtRes.remind_enabled));
@@ -112,6 +116,7 @@ export function DebtDetailPage({ debtId }) {
     try {
       const dir = debt.direction === 'owed_to_me' ? 'owed_to_me' : 'i_owe';
       await debtsApi.remove(debt.id);
+      refreshUnreadCount();
       setDeleteModalOpen(false);
       navigate(`/debts?direction=${dir}`, { replace: true });
     } catch (err) {
@@ -184,7 +189,7 @@ export function DebtDetailPage({ debtId }) {
 
               <div className={styles.heroAmountWrap}>
                 <div className={styles.heroAmount}>
-                  {formatMoney(debt.remaining_amount)}
+                  <HeroAmount amount={debt.remaining_amount} />
                 </div>
                 {showInitialHint && (
                   <div className={styles.heroInitial}>
@@ -193,7 +198,7 @@ export function DebtDetailPage({ debtId }) {
                 )}
               </div>
 
-              <div className={styles.heroStatus}>{getHeroStatusText(debt)}</div>
+              <div className={styles.heroStatus}>{getHeroStatusText(debt, timeZone)}</div>
             </section>
 
             <div className={styles.metaBlock}>

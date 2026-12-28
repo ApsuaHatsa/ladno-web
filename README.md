@@ -2,6 +2,14 @@
 
 Веб-клиент сервиса личного учета долгов "Ladno" (React + JavaScript).
 
+## Репозитории и команда
+
+- [Веб-клиент](https://github.com/ApsuaHatsa/ladno-web) на React и [REST API](https://github.com/surraulistic/debt-service) на FastAPI с PostgreSQL.
+- [Контракт API с примерами](https://github.com/surraulistic/debt-service/blob/main/docs/api-contract.md) и [OpenAPI](https://github.com/surraulistic/debt-service/blob/main/docs/openapi.yaml).
+- [ApsuaHatsa](https://github.com/ApsuaHatsa) разработал веб-клиент, схему данных, миграции, операции с долгами и возвратами, поиск, сводки и планировщик напоминаний.
+- [surraulistic](https://github.com/surraulistic) подготовил каркас API, авторизацию, профиль, настройки, ленту уведомлений и развёртывание сервиса.
+- [AlexanderHarebava](https://github.com/AlexanderHarebava) разработал Android-клиент на Kotlin.
+
 ## Требования
 
 - Node.js 20+
@@ -10,7 +18,7 @@
 ## Запуск
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -38,8 +46,20 @@ npm run preview
    VITE_USE_MOCKS=false
    VITE_API_BASE_URL=http://localhost:8000/api/v1
    ```
-   Для тестового сервера: `http://91.231.219.132/api/v1`.
+   Для сборки на одном домене с API укажите `VITE_API_BASE_URL=/api/v1`.
 3. Перезапустите `npm run dev` (или пересоберите `npm run build`).
+
+Для локальной проверки сначала [запустите API и PostgreSQL](https://github.com/surraulistic/debt-service#локальный-запуск) и задайте `JWT_SECRET` перед стартом Uvicorn. Откройте [Swagger UI](http://127.0.0.1:8000/docs) и проверьте ответ `GET /health`. В браузере используйте `http://localhost:5173`, этот адрес разрешён в настройках CORS по умолчанию. Создайте отдельный аккаунт для проверки с реальным API.
+
+### Проверка в мобильном браузере
+
+1. Откройте «Мне должны» и добавьте долг на 1 250,75 ₽ без срока.
+2. Установите срок на сегодня. Проверьте поиск по имени и откройте карточку.
+3. Запишите возврат 250,25 ₽. В списке и карточке должно остаться 1 000,50 ₽.
+4. Верните остаток в режиме «Весь долг». После обновления страницы проверьте архив и историю двух возвратов.
+5. Переключите тему в настройках и выйдите из аккаунта.
+
+Для запуска тестов выполните `npm test`. Проверка сборки выполняется командой `npm run build`.
 
 ### Сценарии моков
 

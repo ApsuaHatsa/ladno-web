@@ -5,9 +5,15 @@ import {
   buildDebtPayload,
   getDebtOpeningDate,
   validateDebtForm,
+  parseDebtAmountError,
 } from './debtForm.js';
 
 describe('debt form helpers (ID=73)', () => {
+  it('accepts the largest API amount and rejects the next kopeck', () => {
+    assert.equal(parseDebtAmountError('9 999 999 999,99'), '');
+    assert.match(parseDebtAmountError('10 000 000 000'), /Максимальная сумма/);
+  });
+
   it('initializes empty defaults and saved debt values for editing', () => {
     const emptyState = buildDebtFormInitialState(null, 'owed_to_me');
     assert.deepEqual(emptyState, {

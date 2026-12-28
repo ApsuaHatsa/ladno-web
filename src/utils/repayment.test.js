@@ -4,13 +4,11 @@ import {
   calculateRepaymentPreview,
   formatCentsForInput,
   formatCentsToApi,
-  getTodayIsoDate,
   parseAmountCents,
 } from './repayment.js';
 
 describe('repayment helpers (ID=83)', () => {
-  it('formats local date and parses money safely in cents', () => {
-    assert.equal(getTodayIsoDate(new Date(2026, 11, 1)), '2026-12-01');
+  it('parses money safely in cents', () => {
     assert.equal(parseAmountCents('2 500,50'), 250050);
     assert.equal(parseAmountCents('-10'), null);
     assert.equal(formatCentsToApi(250050), '2500.50');
@@ -42,6 +40,17 @@ describe('repayment helpers (ID=83)', () => {
     });
     assert.equal(empty.isValid, false);
     assert.equal(empty.futureRemainingCents, 550000);
+  });
+
+  it('requires full mode for the last kopeck', () => {
+    const partial = calculateRepaymentPreview({
+      mode: 'partial', amountInput: '0,01', remainingAmount: '0.01',
+    });
+    assert.equal(partial.isValid, false);
+    assert.match(partial.error, /Весь долг/);
+    const full = calculateRepaymentPreview({ mode: 'full', remainingAmount: '0.01' });
+    assert.equal(full.isValid, true);
+    assert.equal(full.amountCents, 1);
   });
 
   it('handles full repayment mode with zero future remaining', () => {
