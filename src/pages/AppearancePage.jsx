@@ -11,7 +11,7 @@ import {
 } from '../utils/appearance';
 import styles from './AppearancePage.module.css';
 
-export function AppearancePage() {
+export function AppearancePage({ settings, setSettings, loadError, reload }) {
   const { theme, setTheme } = useTheme();
   const { navigate } = useRouter();
 
@@ -24,25 +24,6 @@ export function AppearancePage() {
     window.scrollTo(0, 0);
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    meApi
-      .getSettings({ signal: controller.signal })
-      .then((res) => {
-        if (!controller.signal.aborted && isValidThemeMode(res?.theme)) {
-          setTheme(res.theme);
-        }
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') {
-          setError(err?.message || 'Не удалось загрузить настройки оформления');
-        }
-      });
-
-    return () => controller.abort();
-  }, [setTheme]);
-
   async function handleSelectTheme(nextTheme) {
     if (savingTheme || nextTheme === theme) return;
 
@@ -53,6 +34,7 @@ export function AppearancePage() {
 
     try {
       const updated = await meApi.updateSettings({ theme: nextTheme });
+      setSettings(updated);
       if (isValidThemeMode(updated?.theme)) {
         setTheme(updated.theme);
       }
@@ -83,6 +65,11 @@ export function AppearancePage() {
 
         <p className={styles.lead}>{getThemeLeadText(theme)}</p>
 
+        {loadError && (
+          <div role="alert">
+            {loadError} <button type="button" onClick={reload}>Повторить</button>
+          </div>
+        )}
         {error && (
           <div className={styles.noticeCard} role="alert">
             {error}
@@ -98,7 +85,7 @@ export function AppearancePage() {
                 type="button"
                 role="radio"
                 aria-checked={active}
-                disabled={Boolean(savingTheme)}
+                disabled={!settings || Boolean(savingTheme)}
                 className={`${styles.optionCard} ${active ? styles.optionCardActive : ''}`.trim()}
                 onClick={() => handleSelectTheme(option.value)}
               >

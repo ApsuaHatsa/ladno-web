@@ -6,7 +6,7 @@ import { Button, Icon } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
 import styles from './ShellPages.module.css';
 
-export function EditDebtPage({ debtId, timeZone }) {
+export function EditDebtPage({ debtId, settings }) {
   const { navigate } = useRouter();
   const [debt, setDebt] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -101,7 +101,7 @@ export function EditDebtPage({ debtId, timeZone }) {
           </div>
         ) : (
           <DebtForm
-            timeZone={timeZone}
+            settings={settings}
             initialValues={debt}
             submitLabel="Сохранить изменения"
             submitting={submitting}

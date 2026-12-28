@@ -12,14 +12,10 @@ import {
 } from '../utils/notificationSettings';
 import styles from './NotificationSettingsPage.module.css';
 
-export function NotificationSettingsPage() {
+export function NotificationSettingsPage({ settings, setSettings, loadError, reload }) {
   const { navigate } = useRouter();
 
-  const [settings, setSettings] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
   const [savingKey, setSavingKey] = useState('');
 
   const [openEditor, setOpenEditor] = useState('');
@@ -35,34 +31,6 @@ export function NotificationSettingsPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setLoadError('');
-
-    meApi
-      .getSettings({ signal: controller.signal })
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        setSettings(res);
-        setDraftDays(normalizeRemindDays(res?.remind_days_before));
-        setDraftRemindTime(res?.remind_time || '09:00');
-        setDraftQuietEnabled(Boolean(res?.quiet_hours_enabled));
-        setDraftQuietStart(res?.quiet_hours_start || '22:00');
-        setDraftQuietEnd(res?.quiet_hours_end || '09:00');
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') {
-          setLoadError(err?.message || 'Не удалось загрузить настройки уведомлений');
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [reloadKey]);
 
   async function patchSettings(patch, key) {
     if (!settings || savingKey) return null;
@@ -190,7 +158,7 @@ export function NotificationSettingsPage() {
             <button
               type="button"
               className={styles.retryBtn}
-              onClick={() => setReloadKey((k) => k + 1)}
+              onClick={reload}
             >
               Повторить
             </button>
@@ -203,7 +171,7 @@ export function NotificationSettingsPage() {
           </div>
         )}
 
-        {loading && !settings ? (
+        {!loadError && !settings ? (
           <p className={styles.loadingText}>Загружаем настройки...</p>
         ) : (
           settings && (

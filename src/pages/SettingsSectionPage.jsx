@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { meApi } from '../api';
+import { useEffect } from 'react';
 import { AppShell } from '../components/AppShell';
 import { Button, Icon } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -12,46 +11,14 @@ const SECTION_TITLES = {
 };
 
 export function SettingsSectionPage({ section }) {
-  const { user } = useAuth();
+  const { user: profile, isReady } = useAuth();
   const { navigate } = useRouter();
-
-  const [profile, setProfile] = useState(user);
-  const [loading, setLoading] = useState(section === 'profile');
-  const [error, setError] = useState('');
 
   const title = SECTION_TITLES[section] || 'Настройки';
   const goBack = () => navigate('/settings');
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [section]);
-
-  useEffect(() => {
-    if (section !== 'profile') {
-      setLoading(false);
-      setError('');
-      return undefined;
-    }
-
-    const controller = new AbortController();
-    setLoading(true);
-    setError('');
-
-    meApi
-      .getProfile({ signal: controller.signal })
-      .then((res) => {
-        if (!controller.signal.aborted) setProfile(res);
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') {
-          setError(err?.message || 'Не удалось загрузить данные раздела');
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-
-    return () => controller.abort();
   }, [section]);
 
   return (
@@ -69,24 +36,18 @@ export function SettingsSectionPage({ section }) {
           <h1 className={styles.pageTitle}>{title}</h1>
         </div>
 
-        {error && (
-          <div className={styles.noticeCard} role="alert">
-            <span>{error}</span>
-          </div>
-        )}
-
         {section === 'profile' && (
           <div className={styles.sectionCard}>
             <div className={styles.fieldRow}>
               <span className={styles.fieldLabel}>Имя</span>
               <span className={styles.fieldValue}>
-                {loading && !profile?.name ? 'Загрузка...' : profile?.name || 'Пользователь'}
+                {!isReady && !profile?.name ? 'Загрузка...' : profile?.name || 'Пользователь'}
               </span>
             </div>
             <div className={styles.fieldRow}>
               <span className={styles.fieldLabel}>Электронная почта</span>
               <span className={styles.fieldValue}>
-                {loading && !profile?.email ? 'Загрузка...' : profile?.email || 'Не указана'}
+                {!isReady && !profile?.email ? 'Загрузка...' : profile?.email || 'Не указана'}
               </span>
             </div>
           </div>

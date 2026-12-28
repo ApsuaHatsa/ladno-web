@@ -13,6 +13,7 @@ export function parseDebtAmountError(rawAmount) {
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
     return 'Введите положительное число, например 2500 или 1500.50';
   }
+  if (Number(normalized) >= 1e10) return 'Максимальная сумма 9 999 999 999,99 ₽';
   if (Number(normalized) <= 0) {
     return 'Сумма должна быть больше 0';
   }

@@ -12,8 +12,8 @@
   --card-border-light: transparent;
   --hero-add-icon-light: #142e40;
   --primary-light: #29a9e0;
-  --primary-hover-light: #0879a8;
-  --on-primary-light: #ffffff;
+  --primary-hover-light: #48b9eb;
+  --on-primary-light: #0d2536;
   --danger-light: #b92f4f;
   --danger-bg-light: #fdebf0;
   --success-light: #147b63;
@@ -32,7 +32,7 @@
   --hero-add-icon-dark: #ffffff;
   --primary-dark: #41b7e8;
   --primary-hover-dark: #68d0f5;
-  --on-primary-dark: #eff7fc;
+  --on-primary-dark: #0d1721;
   --danger-dark: #ff91a7;
   --danger-bg-dark: #402735;
   --success-dark: #6ad6b5;

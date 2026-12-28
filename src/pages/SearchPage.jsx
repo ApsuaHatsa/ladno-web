@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { debtsApi } from '../api';
 import { LoadMore } from '../components/LoadMore';
 import { AppShell } from '../components/AppShell';
@@ -79,6 +79,7 @@ export function SearchPage({ timeZone }) {
   const [previewTotal, setPreviewTotal] = useState(null);
   const needsPreview = draftFilters.state !== appliedFilters.state ||
     draftFilters.status !== appliedFilters.status;
+  const filtersRef = useRef(null);
   const [pickerModal, setPickerModal] = useState(null);
 
   useEffect(() => {
@@ -152,6 +153,7 @@ export function SearchPage({ timeZone }) {
   }
 
   function handleResetFilters() {
+    window.scrollTo(0, 0);
     setSearchText('');
     setDebouncedSearch('');
     setDraftFilters(DEFAULT_FILTERS);
@@ -209,7 +211,60 @@ export function SearchPage({ timeZone }) {
           }
         />
 
-        <section className={styles.filtersSection} aria-label="Фильтры">
+        <div className={styles.countText} aria-live="polite">
+          {loading ? 'Поиск...' : formatFoundDebtsCount(total)}
+          {!loading && !error && items.length > 2 && (
+            <button
+              type="button"
+              className={styles.resetLink}
+              onClick={() => filtersRef.current?.scrollIntoView()}
+            >
+              К фильтрам
+            </button>
+          )}
+        </div>
+
+        <div className={styles.results}>
+          {error && !loading && (
+            <div className={styles.emptyCard} role="alert">
+              <span className={styles.errorText}>{error}</span>
+            </div>
+          )}
+
+          {!loading && !error && items.length === 0 && (
+            <div className={styles.emptyCard}>
+              <h2 className={styles.emptyTitle}>Ничего не найдено</h2>
+              <p className={styles.emptyText}>
+                Попробуйте изменить запрос или сбросить выбранные фильтры.
+              </p>
+            </div>
+          )}
+
+          {!loading &&
+            !error &&
+            items.map((debt) => (
+              <DebtCard
+                timeZone={timeZone}
+                key={debt.id}
+                debt={debt}
+                onClick={(item) => navigate(`/debts/${item.id}`)}
+              />
+            ))}
+          {!loading && !error && items.length < total && (
+            <LoadMore
+              load={(signal) => debtsApi.getList(
+                { ...buildListQuery(appliedFilters, debouncedSearch), offset: items.length },
+                { signal },
+              )}
+              onPage={(page) => {
+                setItems((prev) => [...prev, ...page.items]);
+                setTotal(page.total);
+              }}
+            />
+          )}
+        </div>
+
+        <section ref={filtersRef} className={styles.filtersSection} aria-label="Фильтры">
           <h2 className={styles.sectionTitle}>Фильтры</h2>
 
           <TabSwitch
@@ -259,50 +314,6 @@ export function SearchPage({ timeZone }) {
             Сбросить фильтры
           </button>
         </section>
-
-        <div className={styles.countText} aria-live="polite">
-          {loading ? 'Поиск...' : formatFoundDebtsCount(total)}
-        </div>
-
-        <div className={styles.results}>
-          {error && !loading && (
-            <div className={styles.emptyCard} role="alert">
-              <span className={styles.errorText}>{error}</span>
-            </div>
-          )}
-
-          {!loading && !error && items.length === 0 && (
-            <div className={styles.emptyCard}>
-              <h2 className={styles.emptyTitle}>Ничего не найдено</h2>
-              <p className={styles.emptyText}>
-                Попробуйте изменить запрос или сбросить выбранные фильтры.
-              </p>
-            </div>
-          )}
-
-          {!loading &&
-            !error &&
-            items.map((debt) => (
-              <DebtCard
-                timeZone={timeZone}
-                key={debt.id}
-                debt={debt}
-                onClick={(item) => navigate(`/debts/${item.id}`)}
-              />
-            ))}
-          {!loading && !error && items.length < total && (
-            <LoadMore
-              load={(signal) => debtsApi.getList(
-                { ...buildListQuery(appliedFilters, debouncedSearch), offset: items.length },
-                { signal },
-              )}
-              onPage={(page) => {
-                setItems((prev) => [...prev, ...page.items]);
-                setTotal(page.total);
-              }}
-            />
-          )}
-        </div>
       </div>
 
       <Modal
