@@ -3,6 +3,7 @@ import { debtsApi } from '../api';
 import { HeroAmount } from '../components/HeroAmount';
 import { AppShell } from '../components/AppShell';
 import { Button, Icon, Modal, Toggle } from '../components/ui';
+import { useNotifications } from '../context/NotificationsContext';
 import { useRouter } from '../context/RouterContext';
 import {
   formatDateDayMonth,
@@ -36,6 +37,7 @@ function formatHistorySubtitle(item) {
 
 export function DebtDetailPage({ debtId, timeZone }) {
   const { navigate } = useRouter();
+  const { refreshUnreadCount } = useNotifications();
 
   const [debt, setDebt] = useState(null);
   const [history, setHistory] = useState([]);
@@ -114,6 +116,7 @@ export function DebtDetailPage({ debtId, timeZone }) {
     try {
       const dir = debt.direction === 'owed_to_me' ? 'owed_to_me' : 'i_owe';
       await debtsApi.remove(debt.id);
+      refreshUnreadCount();
       setDeleteModalOpen(false);
       navigate(`/debts?direction=${dir}`, { replace: true });
     } catch (err) {

@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { debtsApi } from '../api';
+import { useNotifications } from '../context/NotificationsContext';
 import { AppShell } from '../components/AppShell';
 import { Button, Icon, Input, TabSwitch } from '../components/ui';
 import { useRouter } from '../context/RouterContext';
@@ -14,6 +15,7 @@ import styles from './RepayDebtPage.module.css';
 
 export function RepayDebtPage({ debtId, timeZone }) {
   const { navigate } = useRouter();
+  const { refreshUnreadCount } = useNotifications();
   const amountInputId = useId();
 
   const [debt, setDebt] = useState(null);
@@ -74,7 +76,7 @@ export function RepayDebtPage({ debtId, timeZone }) {
   const contextTitle = debt
     ? debt.direction === 'owed_to_me'
       ? `${debt.counterparty_name} возвращает вам`
-      : `Возврат для ${debt.counterparty_name}`
+      : `Я возвращаю · ${debt.counterparty_name}`
     : '';
   const contextSub = debt
     ? debt.direction === 'owed_to_me'
@@ -117,17 +119,9 @@ export function RepayDebtPage({ debtId, timeZone }) {
       }
 
       const res = await debtsApi.recordRepayment(debtId, payload);
-      if (res?.debt?.status === 'closed') {
-        const closedParams = new URLSearchParams({
-          amount: String(res.repayment?.amount || formatCentsToApi(preview.amountCents)),
-          date: String(res.repayment?.repayment_date || repaymentDate),
-        });
-        navigate(`/debts/${debtId}/closed?${closedParams.toString()}`, {
-          replace: true,
-        });
-      } else {
-        navigate(`/debts/${debtId}`, { replace: true });
-      }
+      refreshUnreadCount();
+      const target = res.debt.status === 'closed' ? `/debts/${debtId}/closed` : `/debts/${debtId}`;
+      navigate(target, { replace: true });
     } catch (err) {
       setServerError(err?.message || 'Не удалось записать возврат');
     } finally {
@@ -242,7 +236,7 @@ export function RepayDebtPage({ debtId, timeZone }) {
                       Превышает текущий остаток
                     </span>
                     <span className={styles.previewAmount}>
-                      Максимум {formatMoney(debt.remaining_amount)}
+                      Остаток {formatMoney(debt.remaining_amount)}
                     </span>
                   </>
                 ) : (

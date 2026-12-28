@@ -39,7 +39,9 @@ export function NotificationsProvider({ children }) {
       return undefined;
     }
     const controller = new AbortController();
-    refreshUnreadCount(controller.signal);
+    if (window.location.pathname !== '/notifications') {
+      refreshUnreadCount(controller.signal);
+    }
     return () => controller.abort();
   }, [isAuthenticated, refreshUnreadCount]);
 
