@@ -38,6 +38,7 @@ export function DebtsPage({ timeZone }) {
       debtsApi.getList({ direction, state: 'active' }, { signal: controller.signal }),
     ])
       .then(([sumRes, listRes]) => {
+        if (controller.signal.aborted) return;
         setSummary(sumRes);
         const activeItems = listRes.items || [];
         setItems(activeItems);
@@ -57,7 +58,7 @@ export function DebtsPage({ timeZone }) {
         }
       })
       .catch((err) => {
-        if (err?.name !== 'AbortError') {
+        if (!controller.signal.aborted && err?.name !== 'AbortError') {
           setError(err?.message || 'Не удалось загрузить долги');
         }
       })
@@ -76,10 +77,10 @@ export function DebtsPage({ timeZone }) {
     debtsApi
       .getList({ direction, state: 'closed' }, { signal: controller.signal })
       .then((res) => {
-        setClosedItems(res.items || []);
+        if (!controller.signal.aborted) setClosedItems(res.items || []);
       })
       .catch((err) => {
-        if (err?.name !== 'AbortError') setClosedItems([]);
+        if (!controller.signal.aborted && err?.name !== 'AbortError') setClosedItems([]);
       })
       .finally(() => {
         if (!controller.signal.aborted) setClosedLoading(false);
@@ -107,22 +108,24 @@ export function DebtsPage({ timeZone }) {
     </button>
   );
 
-  const isEmptyState = !loading && !error && items.length === 0 && !closedOpen;
+  const pending = loading || (!error && summary?.direction !== direction);
+  const showSummary = !pending && !error && (items.length > 0 || closedOpen);
+  const isEmptyState = summary && !error && items.length === 0 && !closedOpen;
 
   return (
     <AppShell headerAction={searchBtn}>
       <div className={styles.stack}>
-        {!isEmptyState && (
+        {showSummary && (
           <section className={styles.hero} aria-label="Сводка">
             <div>
               <div className={styles.heroLabel}>
                 {direction === 'i_owe' ? 'Всего я должен' : 'Всего мне должны'}
               </div>
               <div className={styles.heroAmount}>
-                {summary ? formatMoney(summary.total_remaining) : '...'}
+                {formatMoney(summary.total_remaining)}
               </div>
               <div className={styles.heroMeta}>
-                {summary ? formatSummaryMeta(summary) : 'Загрузка...'}
+                {formatSummaryMeta(summary)}
               </div>
             </div>
 
@@ -147,7 +150,9 @@ export function DebtsPage({ timeZone }) {
           ]}
         />
 
-        {loading && <div className={styles.card}>Загрузка списка...</div>}
+        {pending && !isEmptyState && (
+          <div className={styles.card} role="status">Загрузка списка...</div>
+        )}
 
         {error && !loading && (
           <div className={styles.card} role="alert">
@@ -157,10 +162,10 @@ export function DebtsPage({ timeZone }) {
 
         {isEmptyState && (
           <>
-            <div className={styles.emptyBox}>
+            <div className={styles.emptyBox} aria-busy={pending}>
               <Icon name="check" size={48} className={styles.emptyCheck} />
-              <h2 className={styles.emptyTitle}>
-                {direction === 'i_owe' ? 'Никому не должны' : 'Вам никто не должен'}
+              <h2 key={summary.direction} className={styles.emptyTitle}>
+                {summary.direction === 'i_owe' ? 'Никому не должны' : 'Вам никто не должен'}
               </h2>
               <p className={styles.emptySub}>Приятное чувство, правда?</p>
             </div>
@@ -177,12 +182,13 @@ export function DebtsPage({ timeZone }) {
             <Button
               type="button"
               variant="secondary"
+              disabled={pending}
               onClick={() => setClosedOpen(true)}
             >
               Посмотреть закрытые
             </Button>
 
-            {latestClosed && (
+            {!pending && latestClosed && (
               <button
                 type="button"
                 className={styles.settingItem}
@@ -205,7 +211,7 @@ export function DebtsPage({ timeZone }) {
           </>
         )}
 
-        {!loading &&
+        {!pending &&
           !error &&
           items.map((debt) => (
             <DebtCard
@@ -215,7 +221,7 @@ export function DebtsPage({ timeZone }) {
             />
           ))}
 
-        {summary && (!isEmptyState || closedOpen) && (
+        {showSummary && (
           <section className={styles.accordion} aria-label="Закрытые долги">
             <div className={styles.accordionRow}>
               <span>Закрытые долги · {summary.closed_count}</span>
