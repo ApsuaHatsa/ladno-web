@@ -1,10 +1,3 @@
-export function getTodayIsoDate(refDate = new Date()) {
-  const year = refDate.getFullYear();
-  const month = String(refDate.getMonth() + 1).padStart(2, '0');
-  const day = String(refDate.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 export function parseAmountCents(raw) {
   const normalized = String(raw ?? '')
     .trim()
@@ -63,14 +56,16 @@ export function calculateRepaymentPreview({ mode, amountInput, remainingAmount }
     };
   }
 
-  if (parsedCents > remainingCents) {
+  if (parsedCents >= remainingCents) {
     return {
       isValid: false,
       amountCents: parsedCents,
       remainingCents,
-      futureRemainingCents: 0,
-      exceedsRemaining: true,
-      error: 'Сумма не может превышать остаток долга',
+      futureRemainingCents: remainingCents,
+      exceedsRemaining: parsedCents > remainingCents,
+      error: parsedCents === remainingCents
+        ? 'Для полного возврата выберите «Весь долг»'
+        : 'Сумма не может превышать остаток долга',
     };
   }
 

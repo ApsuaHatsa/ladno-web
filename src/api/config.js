@@ -23,7 +23,15 @@ export function getStoredSession() {
   }
 }
 
+// Вкладка принадлежит пользователю, открывшему форму, даже до события storage.
+let tabUserId = getStoredSession()?.user?.id;
+
+export function sessionOwnerChanged(session = getStoredSession()) {
+  return tabUserId !== session?.user?.id;
+}
+
 export function setStoredSession(session) {
+  tabUserId = session?.user?.id;
   try {
     if (!session) {
       globalThis.localStorage?.removeItem(SESSION_KEY);

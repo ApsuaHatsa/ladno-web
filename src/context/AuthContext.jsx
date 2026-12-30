@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { sessionOwnerChanged } from '../api/config';
 import {
   authApi,
+  SESSION_KEY,
   clearStoredSession,
   getStoredSession,
   meApi,
@@ -20,9 +22,23 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    registerSessionLostHandler(() => {
-      setSession(null);
-    });
+    function syncOwner(event) {
+      if (event.key != null && event.key !== SESSION_KEY) return;
+      const current = getStoredSession();
+      if (sessionOwnerChanged(current)) {
+        setSession(null);
+        window.location.replace(current?.access_token ? '/debts' : '/login');
+      }
+    }
+
+    registerSessionLostHandler(() => setSession(null));
+    window.addEventListener('storage', syncOwner);
+    window.addEventListener('pageshow', syncOwner);
+    return () => {
+      registerSessionLostHandler(null);
+      window.removeEventListener('storage', syncOwner);
+      window.removeEventListener('pageshow', syncOwner);
+    };
   }, []);
 
   useEffect(() => {
@@ -37,11 +53,11 @@ export function AuthProvider({ children }) {
 
       try {
         const profile = await meApi.getProfile();
-        if (!active) return;
-        const updated = { ...getStoredSession(), user: profile };
-        applySession(updated);
-      } catch {
-        if (active) applySession(null);
+        const latest = getStoredSession();
+        if (!active || latest?.user?.id !== profile.id || sessionOwnerChanged(latest)) return;
+        setSession({ ...latest, user: profile });
+      } catch (err) {
+        if (active && err.status === 401 && !getStoredSession()) setSession(null);
       } finally {
         if (active) setIsReady(true);
       }
@@ -51,7 +67,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [applySession]);
+  }, []);
 
   const login = useCallback(
     async (credentials) => {
@@ -80,7 +96,7 @@ export function AuthProvider({ children }) {
     } catch {
       // clear local session even if server revoke failed
     } finally {
-      clearStoredSession();
+      if (!sessionOwnerChanged()) clearStoredSession();
       setSession(null);
     }
   }, []);

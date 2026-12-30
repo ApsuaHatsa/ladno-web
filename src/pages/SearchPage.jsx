@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { debtsApi } from '../api';
+import { LoadMore } from '../components/LoadMore';
 import { AppShell } from '../components/AppShell';
 import { DebtCard } from '../components/DebtCard';
 import { Button, Icon, Input, Modal, TabSwitch } from '../components/ui';
@@ -59,7 +60,7 @@ function buildListQuery(filters, search) {
   };
 }
 
-export function SearchPage() {
+export function SearchPage({ timeZone }) {
   const { search: urlSearch, navigate } = useRouter();
   const params = new URLSearchParams(urlSearch);
   const returnDirection =
@@ -75,7 +76,10 @@ export function SearchPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [previewTotal, setPreviewTotal] = useState(0);
+  const [previewTotal, setPreviewTotal] = useState(null);
+  const needsPreview = draftFilters.state !== appliedFilters.state ||
+    draftFilters.status !== appliedFilters.status;
+  const filtersRef = useRef(null);
   const [pickerModal, setPickerModal] = useState(null);
 
   useEffect(() => {
@@ -99,6 +103,7 @@ export function SearchPage() {
         signal: controller.signal,
       })
       .then((res) => {
+        if (controller.signal.aborted) return;
         setItems(res.items || []);
         setTotal(Number(res.total || 0));
       })
@@ -115,18 +120,20 @@ export function SearchPage() {
   }, [appliedFilters, debouncedSearch]);
 
   useEffect(() => {
+    setPreviewTotal(null);
+    if (!needsPreview) return;
     const controller = new AbortController();
     debtsApi
-      .getList(buildListQuery(draftFilters, debouncedSearch), {
+      .getList({ ...buildListQuery(draftFilters, debouncedSearch), limit: 1 }, {
         signal: controller.signal,
       })
       .then((res) => {
-        setPreviewTotal(Number(res.total || 0));
+        if (!controller.signal.aborted) setPreviewTotal(Number(res.total || 0));
       })
       .catch(() => {});
 
     return () => controller.abort();
-  }, [draftFilters, debouncedSearch]);
+  }, [needsPreview, draftFilters, debouncedSearch]);
 
   function handleBack() {
     navigate(`/debts?direction=${returnDirection}`);
@@ -146,12 +153,14 @@ export function SearchPage() {
   }
 
   function handleResetFilters() {
+    window.scrollTo(0, 0);
     setSearchText('');
     setDebouncedSearch('');
     setDraftFilters(DEFAULT_FILTERS);
     setAppliedFilters(DEFAULT_FILTERS);
   }
 
+  const matchCount = needsPreview ? previewTotal : total;
   const statusValueLabel =
     draftFilters.state === 'closed'
       ? 'Закрытые долги'
@@ -202,7 +211,60 @@ export function SearchPage() {
           }
         />
 
-        <section className={styles.filtersSection} aria-label="Фильтры">
+        <div className={styles.countText} aria-live="polite">
+          {loading ? 'Поиск...' : formatFoundDebtsCount(total)}
+          {!loading && !error && items.length > 2 && (
+            <button
+              type="button"
+              className={styles.resetLink}
+              onClick={() => filtersRef.current?.scrollIntoView()}
+            >
+              К фильтрам
+            </button>
+          )}
+        </div>
+
+        <div className={styles.results}>
+          {error && !loading && (
+            <div className={styles.emptyCard} role="alert">
+              <span className={styles.errorText}>{error}</span>
+            </div>
+          )}
+
+          {!loading && !error && items.length === 0 && (
+            <div className={styles.emptyCard}>
+              <h2 className={styles.emptyTitle}>Ничего не найдено</h2>
+              <p className={styles.emptyText}>
+                Попробуйте изменить запрос или сбросить выбранные фильтры.
+              </p>
+            </div>
+          )}
+
+          {!loading &&
+            !error &&
+            items.map((debt) => (
+              <DebtCard
+                timeZone={timeZone}
+                key={debt.id}
+                debt={debt}
+                onClick={(item) => navigate(`/debts/${item.id}`)}
+              />
+            ))}
+          {!loading && !error && items.length < total && (
+            <LoadMore
+              load={(signal) => debtsApi.getList(
+                { ...buildListQuery(appliedFilters, debouncedSearch), offset: items.length },
+                { signal },
+              )}
+              onPage={(page) => {
+                setItems((prev) => [...prev, ...page.items]);
+                setTotal(page.total);
+              }}
+            />
+          )}
+        </div>
+
+        <section ref={filtersRef} className={styles.filtersSection} aria-label="Фильтры">
           <h2 className={styles.sectionTitle}>Фильтры</h2>
 
           <TabSwitch
@@ -241,7 +303,7 @@ export function SearchPage() {
           </button>
 
           <Button type="button" variant="primary" onClick={handleApplyFilters}>
-            Показать {pluralizeRu(previewTotal, 'долг', 'долга', 'долгов')}
+            Показать {matchCount === null ? 'результаты' : pluralizeRu(matchCount, 'долг', 'долга', 'долгов')}
           </Button>
 
           <button
@@ -252,37 +314,6 @@ export function SearchPage() {
             Сбросить фильтры
           </button>
         </section>
-
-        <div className={styles.countText} aria-live="polite">
-          {loading ? 'Поиск...' : formatFoundDebtsCount(total)}
-        </div>
-
-        <div className={styles.results}>
-          {error && !loading && (
-            <div className={styles.emptyCard} role="alert">
-              <span className={styles.errorText}>{error}</span>
-            </div>
-          )}
-
-          {!loading && !error && items.length === 0 && (
-            <div className={styles.emptyCard}>
-              <h2 className={styles.emptyTitle}>Ничего не найдено</h2>
-              <p className={styles.emptyText}>
-                Попробуйте изменить запрос или сбросить выбранные фильтры.
-              </p>
-            </div>
-          )}
-
-          {!loading &&
-            !error &&
-            items.map((debt) => (
-              <DebtCard
-                key={debt.id}
-                debt={debt}
-                onClick={(item) => navigate(`/debts/${item.id}`)}
-              />
-            ))}
-        </div>
       </div>
 
       <Modal

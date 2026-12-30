@@ -11,6 +11,15 @@ export function formatMoney(value) {
   return `${RU_MONEY_FORMATTER.format(num)} ₽`;
 }
 
+export function calendarDate(date, timeZone) {
+  try {
+    return date.toLocaleDateString('sv-SE', { timeZone });
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return date.toLocaleDateString('sv-SE');
+  }
+}
+
 function parseIsoDateLocal(isoDate) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
   if (!match) return null;
@@ -54,14 +63,10 @@ export function formatDueDate(isoDate) {
   return `До ${formatDateDayMonth(isoDate)}`;
 }
 
-export function getDaysUntilDue(isoDate, referenceDate = new Date()) {
+export function getDaysUntilDue(isoDate, referenceDate = new Date(), timeZone) {
   const due = parseIsoDateLocal(isoDate);
   if (!due) return null;
-  const today = new Date(
-    referenceDate.getFullYear(),
-    referenceDate.getMonth(),
-    referenceDate.getDate(),
-  );
+  const today = parseIsoDateLocal(calendarDate(referenceDate, timeZone));
   return Math.round((due.getTime() - today.getTime()) / 86_400_000);
 }
 
@@ -93,12 +98,13 @@ export function formatSummaryMeta(summary) {
   const overdueCount = Number(summary.overdue_count || 0);
   const activeText = pluralizeRu(activeCount, 'открытый', 'открытых', 'открытых');
   if (overdueCount > 0) {
-    return `${activeText} · ${overdueCount} просрочен`;
+    const overdue = pluralizeRu(overdueCount, 'просрочен', 'просрочены', 'просрочены');
+    return `${activeText} · ${overdue}`;
   }
   return activeText;
 }
 
-export function getDebtStatusMeta(debt, referenceDate = new Date()) {
+export function getDebtStatusMeta(debt, referenceDate = new Date(), timeZone) {
   const repaid = Number(debt?.repaid_amount || 0);
   const hasPartial = repaid > 0 && debt?.status !== 'closed';
 
@@ -119,7 +125,7 @@ export function getDebtStatusMeta(debt, referenceDate = new Date()) {
     };
   }
 
-  const daysLeft = getDaysUntilDue(debt?.due_date, referenceDate);
+  const daysLeft = getDaysUntilDue(debt?.due_date, referenceDate, timeZone);
   if (daysLeft !== null && daysLeft >= 0 && daysLeft <= DUE_SOON_DAYS) {
     const when =
       daysLeft === 0

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { notificationsApi } from '../api';
+import { LoadMore } from '../components/LoadMore';
 import { AppShell } from '../components/AppShell';
 import { Icon, TabSwitch } from '../components/ui';
 import { useNotifications } from '../context/NotificationsContext';
@@ -10,12 +11,13 @@ import {
 } from '../utils/notifications';
 import styles from './NotificationsPage.module.css';
 
-export function NotificationsPage() {
+export function NotificationsPage({ timeZone }) {
   const { navigate } = useRouter();
   const { unreadCount, setUnreadCount } = useNotifications();
 
   const [tab, setTab] = useState('all');
   const [items, setItems] = useState([]);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [markingAll, setMarkingAll] = useState(false);
@@ -37,6 +39,7 @@ export function NotificationsPage() {
       .then((res) => {
         if (controller.signal.aborted) return;
         setItems(res.items || []);
+        setHasMore(res.items.length === 100);
         setUnreadCount(Number(res.unread_count || 0));
       })
       .catch((err) => {
@@ -72,6 +75,7 @@ export function NotificationsPage() {
     try {
       const res = await notificationsApi.markRead({ mark_all: true });
       setUnreadCount(Number(res?.unread_count || 0));
+      if (tab === 'unread') setHasMore(false);
       setItems((prev) =>
         tab === 'unread'
           ? []
@@ -88,7 +92,8 @@ export function NotificationsPage() {
     }
   }
 
-  const groups = groupNotificationsByDate(items);
+  const now = new Date();
+  const groups = groupNotificationsByDate(items, now, timeZone);
 
   return (
     <AppShell headerTitle="Уведомления">
@@ -156,12 +161,26 @@ export function NotificationsPage() {
                   </div>
                   <p className={styles.itemBody}>{item.body}</p>
                   <span className={styles.itemMeta}>
-                    {formatNotificationMeta(item)}
+                    {formatNotificationMeta(item, now, timeZone)}
                   </span>
                 </button>
               ))}
             </section>
           ))}
+
+        {!loading && !error && hasMore && !markingAll && (
+          <LoadMore
+            load={(signal) => notificationsApi.getList(
+              { unread_only: tab === 'unread', offset: items.length, limit: 100 },
+              { signal },
+            )}
+            onPage={(page) => {
+              setItems((prev) => [...prev, ...page.items]);
+              setHasMore(page.items.length === 100);
+              setUnreadCount(page.unread_count);
+            }}
+          />
+        )}
 
         {!loading && !error && unreadCount > 0 && (
           <button
